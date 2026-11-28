@@ -41,7 +41,6 @@ public class Player extends Entity {
             this.activeSkills.add("Attack");
             this.inventory = new HashMap<String, Integer>();
             this.level = 1;
-            this.room = 1;
 
             level = 1;
 
