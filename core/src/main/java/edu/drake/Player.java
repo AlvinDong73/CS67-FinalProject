@@ -35,17 +35,15 @@ public class Player extends Entity {
             this.vitality = baseStats.get("vitality").asInt();
             this.agility = baseStats.get("agility").asInt();
             this.money = baseStats.get("money").asInt();
-            this.skills = new ArrayList<String>();
+            this.skills = new ArrayList<>();
             this.skills.add("Attack");
-            this.activeSkills = new ArrayList<String>();
+            this.activeSkills = new ArrayList<>();
             this.activeSkills.add("Attack");
-            this.inventory = new HashMap<String, Integer>();
+            this.inventory = new HashMap<>();
             this.level = 1;
             this.room = 1;
 
-            level = 1;
-
-            this.affinities = new HashMap<String, String>();
+            this.affinities = new HashMap<>();
             this.affinities.put("phys", "neutral");
             this.affinities.put("pierce", "neutral");
             this.affinities.put("fire", "neutral");
@@ -55,7 +53,7 @@ public class Player extends Entity {
             this.affinities.put("light", "null");
             this.affinities.put("dark", "neutral");
 
-            this.status_effects = new HashMap<String, Double>();
+            this.status_effects = new HashMap<>();
             this.status_effects.put("phys_attack", 1.0);
             this.status_effects.put("magic_attack", 1.0);
             this.status_effects.put("defense", 1.0);
@@ -80,8 +78,8 @@ public class Player extends Entity {
 
     public void increaseMP(double amount) {
         this.mp += amount;
-        if (this.mp > this.max_hp) {
-            this.mp = this.max_hp;
+        if (this.mp > this.max_mp) {
+            this.mp = this.max_mp;
         } else if (this.mp < 0) {
             this.mp = 0;
         }
@@ -141,23 +139,169 @@ public class Player extends Entity {
         }
 
         String returnString = "";
-        for (String item : this.inventory.keySet()) {
-            returnString += '\n' + item + ": " + this.inventory.get(item);
+        for (String itemName : this.inventory.keySet()) {
+            returnString += '\n' + itemName + ": " + this.inventory.get(itemName);
         }
 
         return returnString;
     }
 
-    public void addItem(String item) {
-        if (this.inventory.containsKey(item)) {
+    public void addItem(String itemName) {
+        String item = Combat.capitalize(itemName);
+        Item currentItem = new Item(item);
+        
+        if (!this.inventory.containsKey(item)) {
+            this.inventory.put(item, 1);
+        } else if (this.inventory.containsKey(item) & this.inventory.get(item) < currentItem.getCapacity()) {
             this.inventory.replace(item, this.inventory.get(item) + 1);
         } else {
-            this.inventory.put(item, 1);
+            System.out.println("You are holding too many " + item + "s");
+        }
+    }
+
+    public Item useItem(String item) {
+        String itemName = Combat.capitalize(item);
+        if (this.inventory.containsKey(itemName)) {
+            if (!(itemName.equals("Life-saving_medicine") | itemName.equals("Chakra_elixir"))) {
+                this.inventory.replace(itemName, this.inventory.get(itemName) - 1);
+                if (this.inventory.get(itemName) == 0) {
+                    this.inventory.remove(itemName);
+                }
+            }
+
+            Item currentItem = new Item(itemName);
+            if (currentItem.getType().equals("stat")) {
+                switch (currentItem.getSubType()) {
+                    case "strength":
+                        increaseStrength();
+                        if (checkForSkill("Item_boost")) increaseStrength();
+                        break;
+                    
+                    case "magic":
+                        increaseMagic();
+                        if (checkForSkill("Item_boost")) increaseMagic();
+                        break;
+                    
+                    case "vitality":
+                        increaseVitality();
+                        if (checkForSkill("Item_boost")) increaseVitality();
+                        break;
+                    
+                    case "agility":
+                        increaseAgility();
+                        if (checkForSkill("Item_boost")) increaseAgility();
+                        break;
+                }
+            }
+            return currentItem;
+
+        } else {
+            return null;
         }
     }
 
     public void setAffinity(String element, String resistance) {
         this.affinities.replace(element, resistance);
+    }
+
+    public void addTempAffinity(String element, int duration) {
+        String[] resistance;
+
+        if (duration == 1) {
+            ArrayList<String> elements = new ArrayList<>();
+
+            if (element.equals("strength")) {
+                elements.add("phys");
+                elements.add("pierce");
+            } else if (element.equals("magic")) {
+                elements.add("fire");
+                elements.add("ice");
+                elements.add("elec");
+                elements.add("wind");
+                elements.add("light");
+                elements.add("dark");
+            }
+
+            for (String currentElement : elements) {
+                resistance = checkResistance(currentElement).split(" ");
+                setAffinity(currentElement, "repel " + duration + " " + resistance[0]);
+            }
+
+        } else {
+            resistance = checkResistance(element).split(" ");
+            switch (resistance[0]) {
+                case "neutral":
+                    setAffinity(element, "resist " + duration + " " + resistance[0]);                
+                    break;
+        
+                case "resist":
+                    setAffinity(element, "null " + duration + " " + resistance[0]);
+                    break;
+
+                case "null":
+                    setAffinity(element, "drain " + duration + " " + resistance[0]);
+                    break;
+
+                case "drain":
+                    setAffinity(element, "repel " + duration + " " + resistance[0]);
+                    break;
+            }
+        }
+    }
+
+    public void upgradedAddTempAffinity(String element, int duration) {
+        String[] resistance;
+
+        if (duration == 2) {
+            ArrayList<String> elements = new ArrayList<>();
+
+            if (element.equals("strength")) {
+                elements.add("phys");
+                elements.add("pierce");
+            } else if (element.equals("magic")) {
+                elements.add("fire");
+                elements.add("ice");
+                elements.add("elec");
+                elements.add("wind");
+                elements.add("light");
+                elements.add("dark");
+            }
+
+            for (String currentElement : elements) {
+                resistance = checkResistance(currentElement).split(" ");
+                setAffinity(currentElement, "repel " + duration + " " + resistance[0]);
+            }
+
+        } else {
+            resistance = checkResistance(element).split(" ");
+            switch (resistance[0]) {
+                case "neutral":
+                    setAffinity(element, "null " + duration + " " + resistance[0]);                
+                    break;
+        
+                case "resist":
+                    setAffinity(element, "drain " + duration + " " + resistance[0]);
+                    break;
+
+                default:
+                    setAffinity(element, "repel " + duration + " " + resistance[0]);
+                    break;
+            }
+        }
+    }
+
+    public void clearTempResistances() {
+        for (String element : elements) {
+            String[] resistance = checkResistance(element).split(" ");
+            if (resistance.length > 1) {
+                int newDuration = Integer.valueOf(resistance[1]) - 1;
+                if (newDuration == 0) {
+                    setAffinity(element, resistance[2]);
+                } else {
+                    setAffinity(element, resistance[0] + " " + newDuration + " " + resistance[2]);
+                }
+            }
+        }
     }
 
     public int getLevel() {
@@ -183,6 +327,7 @@ public class Player extends Entity {
     public String toString() {
         return
             this.name + ": " + this.hp + "/" + this.max_hp + "HP " + this.mp + "/" + this.max_mp + "MP" +'\n' +
+            "Phys attack: " + getStatBooster("phys_attack") + " | Magic attack: " + getStatBooster("magic_attack") + " | Defense: " + getStatBooster("defense") + "\n" +
             "St: " + this.strength + " | Ma: " + this.magic + " | Vi: " + this.vitality + " | Ag: " + this.agility + 
             this.getAffinities();
     }

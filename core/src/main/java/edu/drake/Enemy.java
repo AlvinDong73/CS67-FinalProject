@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class Enemy extends Entity {
 
-    private ArrayList<String> drops;
+    private String commonDrop, rareDrop;
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     public Enemy(String name) {
@@ -28,6 +28,8 @@ public class Enemy extends Entity {
             this.vitality = enemyData.get("vitality").asInt();
             this.agility = enemyData.get("agility").asInt();
             this.money = enemyData.get("money").asInt();
+            this.commonDrop = enemyData.get("common_drop").asText();
+            this.rareDrop = enemyData.get("rare_drop").asText();
 
             this.skills = new ArrayList<String>();
             for (JsonNode skillName : enemyData.path("skills")) {
@@ -44,11 +46,6 @@ public class Enemy extends Entity {
             this.affinities.put("light", enemyData.get("affinities").get("light").asText());
             this.affinities.put("dark", enemyData.get("affinities").get("dark").asText());
 
-            this.drops = new ArrayList<>();
-            for (JsonNode drop : enemyData.path("drops")) {
-                this.drops.add(drop.asText());
-            }
-
             this.status_effects = new HashMap<String, Double>();
             this.status_effects.put("phys_attack", 1.0);
             this.status_effects.put("magic_attack", 1.0);
@@ -64,7 +61,11 @@ public class Enemy extends Entity {
         }
     }
 
-    public ArrayList<String> getDrops() {
-        return this.drops;
+    public String getCommonDrop() {
+        return this.commonDrop;
+    }
+
+    public String getRareDrop() {
+        return this.rareDrop;
     }
 }

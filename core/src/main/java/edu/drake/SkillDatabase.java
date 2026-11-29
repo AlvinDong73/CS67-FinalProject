@@ -45,7 +45,7 @@ public class SkillDatabase {
                 boolean noReqs = true;
                 List<String> requirements = s.getRequirements().stream().flatMap(requirementSet -> requirementSet.stream()).toList();
                 for (String requirement : requirements) {
-                    System.out.println(requirement);
+//                    System.out.println(requirement);
                     skills.get(requirement).addParent(kvPair.getKey());
                     if (noReqs) {
                         noReqs = false;
@@ -79,8 +79,8 @@ public class SkillDatabase {
         return initiallyAvailableSkills;
     }
 
-    public HashMap<String, Skill> getSkills() {
-        return skills;
+    public Skill getSkill(String skillName) {
+        return skills.get(Combat.capitalize(skillName));
     }
 
     public static void main(String[] args) {

@@ -4,18 +4,8 @@ import java.util.ArrayList;
 
 public class test {
     public static void main(String[] args) {
+        SkillDatabase skillData = new SkillDatabase();
         Player test = new Player("Anjemu");
-        Skill testSkill = new Skill("Mana_bonus");
-        String[] testSkills = {"Wind_amp", "Wind_boost", "Agi", "Zan", "Dia"};
-        for (String skill : testSkills) {
-            Skill currentSkill = new Skill(skill);
-            currentSkill.learnSkill(test);
-        }
-
-//        Enemy testEnemy = new Enemy("Pixie");
-        ArrayList<Enemy> testEncounter = new ArrayList<Enemy>();
-        testEncounter.add(new Enemy("Pixie"));
-        testEncounter.add(new Enemy("Slime"));
 /*
         // Player stats
         System.out.printf("\nHP: %d", test.getHp());
@@ -36,18 +26,19 @@ public class test {
         // Player affinities
         System.out.println("\nAffinities before:" + test.getAffinities());
         test.setAffinity("phys", "resist");
-        System.out. println("\nAffinities after:" + test.getAffinities());
+        System.out.println("\nAffinities after:" + test.getAffinities());
         System.out.println("Phys resistance: " + test.checkResistance("phys"));
 
-        // Inventory
-        System.out.println("Inventory before: " + test.getInventory());
-        test.addItem("Bead");
-        System.out.println("Inventory after: " + test.getInventory());
+        test.addTempAffinity("magic", 1);
+        System.out.println(test);
+        test.clearTempResistances();
+        System.out.println(test);
 
         // Player toString
         System.out.println(test);
 
         // Enemy stats
+        Enemy testEnemy = new Enemy("Pixie");
         System.out.println();
         System.out.println("Enemy: " + testEnemy.getName());
         System.out.printf("HP: %d\n", testEnemy.getHp());
@@ -65,6 +56,7 @@ public class test {
         System.out.println(testEnemy);
 
         // Skill data
+        Skill testSkill = skillData.getSkill("Mana_bonus");
         System.out.println();
         System.out.println("Skill: " + testSkill.getName());
         System.out.println("Type: " + testSkill.getType());
@@ -96,9 +88,34 @@ public class test {
         System.out.println("Affinities before: " + test.getAffinities());
         Skill nullPhys = new Skill("null_phys");
         nullPhys.learnSkill(test);
-        System.out.println("\nAffinities after: " + test.getAffinities()); */
-
+        System.out.println("\nAffinities after: " + test.getAffinities());
+*/
         // Combat
-        Combat.startCombat(test, testEncounter);
+        String[] testSkills = {"Wind_amp", "Wind_boost", "Agi", "Zan", "Dia"};
+        for (String skill : testSkills) {
+            Skill currentSkill = skillData.getSkill(skill);
+            currentSkill.learnSkill(test);
+        }
+
+        String[] testItems = {"Medicine", "Medicine", "Agilao_stone", "Makakaja_incense", "Rakunda_incense", "Chakra_drop", "Elec_dampener", "Life-saving_medicine"};
+        for (String item: testItems) {
+            test.addItem(item);
+        }
+
+        ArrayList<Enemy> testEncounter = new ArrayList<Enemy>();
+        testEncounter.add(new Enemy("Pixie"));
+        testEncounter.add(new Enemy("Slime"));
+        Combat.startCombat(test, testEncounter, skillData);
+/*
+        // Items
+        Item testItem = new Item("Medicine");
+        System.out.println("Inventory before: " + test.getInventory());
+        test.addItem(testItem.getName());
+        test.addItem("medicine");
+        test.addItem("Chakra_elixir");
+        System.out.println("Inventory after (add item): " + test.getInventory());
+        System.out.println("Use item " + test.useItem("Chakra_elixir").getName());
+        System.out.println("Inventory after (use item): " + test.getInventory());
+*/
     }
 }
