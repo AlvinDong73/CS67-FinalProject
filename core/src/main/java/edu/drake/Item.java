@@ -6,7 +6,7 @@ import java.io.InputStream;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class Item {
+public class Item implements HasLevel {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private String name;
     private String type, subtype;
@@ -76,14 +76,18 @@ public class Item {
                     break;
 
                 case "buff": 
-                    this.effectValue = Double.valueOf(this.effect[0]);
+                    if (!this.subtype.equals("clear")) {
+                        this.effectValue = Double.valueOf(this.effect[0]);
+                    }
                     this.effect = this.name.split("_");
                     this.skillName = this.effect[0];
                     break;
 
                 case "debuff":
                     this.target = "all";
-                    this.effectValue = Double.valueOf(this.effect[0]);
+                    if (!this.subtype.equals("clear")) {
+                        this.effectValue = Double.valueOf(this.effect[0]);
+                    }
                     this.effect = this.name.split("_");
                     this.skillName = this.effect[0];
                     break;

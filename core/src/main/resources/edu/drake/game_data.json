@@ -957,14 +957,14 @@
             },
             "Phys_dampener": {
                 "type": "shield phys",
-                "level": 3,
+                "level": 2,
                 "cost": 75,
                 "capacity": 3,
                 "effect": "increase phys affinity 3 turns"
             },
             "Pierce_dampener": {
                 "type": "shield pierce",
-                "level": 1,
+                "level": 2,
                 "cost": 75,
                 "capacity": 3,
                 "effect": "increase pierce affinity 3 turns"
@@ -1123,7 +1123,7 @@
                 "capacity": 2,
                 "effect": "100 % hp and mp"
             },
-            "Life-saving_medicine": {
+            "Lifesaving_medicine": {
                 "type": "recovery hp",
                 "level": 5,
                 "cost": 150,

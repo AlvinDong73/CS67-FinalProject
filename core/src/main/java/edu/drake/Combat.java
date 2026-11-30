@@ -385,9 +385,11 @@ public class Combat {
                         continue;
                     }
 
-                    int enemyChoiceIndex = random.nextInt(currentEnemy.getSkills().size());
-                    String enemyChoice = currentEnemy.getSkills().get(enemyChoiceIndex);
-                    currentSkill = new Skill(enemyChoice);
+                    do {
+                        int enemyChoiceIndex = random.nextInt(currentEnemy.getSkills().size());
+                        String enemyChoice = currentEnemy.getSkills().get(enemyChoiceIndex);
+                        currentSkill = skillData.getSkill(enemyChoice);
+                    } while (!currentSkill.getType().equals("passive"));
 
                     if (currentSkill.getTarget().equals("self")) {
                         useSkill(currentEnemy, null, currentSkill);

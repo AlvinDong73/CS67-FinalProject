@@ -3,7 +3,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -12,8 +11,6 @@ public class Player extends Entity {
     private int room;
     private HashMap<String, Integer> inventory;
     private ArrayList<String> activeSkills;
-
-
     private static final ObjectMapper MAPPER = new ObjectMapper();
     
     public Player(String name) {
@@ -162,7 +159,7 @@ public class Player extends Entity {
     public Item useItem(String item) {
         String itemName = Combat.capitalize(item);
         if (this.inventory.containsKey(itemName)) {
-            if (!(itemName.equals("Life-saving_medicine") | itemName.equals("Chakra_elixir"))) {
+            if (!(itemName.equals("Lifesaving_medicine") | itemName.equals("Chakra_elixir"))) {
                 this.inventory.replace(itemName, this.inventory.get(itemName) - 1);
                 if (this.inventory.get(itemName) == 0) {
                     this.inventory.remove(itemName);
@@ -197,6 +194,14 @@ public class Player extends Entity {
 
         } else {
             return null;
+        }
+    }
+
+    public int checkForItem(String itemName) {
+        if (this.inventory.containsKey(itemName)) {
+            return this.inventory.get(itemName);
+        } else {
+            return 0;
         }
     }
 

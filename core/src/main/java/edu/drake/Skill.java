@@ -10,7 +10,7 @@ import java.util.List;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class Skill implements Serializable {
+public class Skill implements Serializable, HasLevel {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private String originalID;
     private String name;
