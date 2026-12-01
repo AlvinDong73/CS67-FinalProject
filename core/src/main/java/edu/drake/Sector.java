@@ -1,0 +1,96 @@
+package edu.drake;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Iterator;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class Sector {
+    private String name;
+    private int rooms;
+    private ArrayList<ArrayList<String>> firstHalf;
+    private ArrayList<ArrayList<String>> lastHalf;
+    private ArrayList<ArrayList<String>> elites;
+    private ArrayList<String> boss;
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    public Sector(String name) {
+        try (InputStream input = Player.class.getResourceAsStream("/edu/drake/game_data.json")) {
+            if (input == null) {
+                throw new IllegalStateException("Missing classpath resource: /edu/drake/game_data.json");
+            }
+            JsonNode rootNode = MAPPER.readTree(input);
+            JsonNode sectorData = rootNode.path("assets").path("encounters").path(name);
+            rooms = sectorData.get("rooms").asInt();
+            this.name = name;
+            firstHalf = new ArrayList<>();
+            for (JsonNode encounter : sectorData.path("first_half")) {
+                ArrayList<String> enemies = new ArrayList<>();
+                Iterator<JsonNode> iter = encounter.elements();
+                while (iter.hasNext()) {
+                    enemies.add(iter.next().asText());
+                }
+                firstHalf.add(enemies);
+            }
+            lastHalf = new ArrayList<>();
+            for (JsonNode encounter : sectorData.path("second_half")) {
+                ArrayList<String> enemies = new ArrayList<>();
+                Iterator<JsonNode> iter = encounter.elements();
+                while (iter.hasNext()) {
+                    enemies.add(iter.next().asText());
+                }
+                lastHalf.add(enemies);
+            }
+            elites = new ArrayList<>();
+            for (JsonNode encounter : sectorData.path("elite")) {
+                ArrayList<String> enemies = new ArrayList<>();
+                Iterator<JsonNode> iter = encounter.elements();
+                while (iter.hasNext()) {
+                    enemies.add(iter.next().asText());
+                }
+                elites.add(enemies);
+            }
+            boss = new ArrayList<>();
+            Iterator<JsonNode> iter = sectorData.path("boss").elements();
+            while (iter.hasNext()) {
+                boss.add(iter.next().asText());
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not read /edu/drake/game_data.json", e);
+        }
+    }
+
+    public ArrayList<String> getBoss() {
+        return boss;
+    }
+
+    public ArrayList<ArrayList<String>> getElites() {
+        return elites;
+    }
+
+    public ArrayList<ArrayList<String>> getFirstHalf() {
+        return firstHalf;
+    }
+
+    public ArrayList<ArrayList<String>> getLastHalf() {
+        return lastHalf;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getRooms() {
+        return rooms;
+    }
+
+    public static void main(String[] args) {
+        Sector s = new Sector("Antlia");
+
+        System.out.println(s.getRooms());
+        System.out.println(s.getFirstHalf());
+    }
+}

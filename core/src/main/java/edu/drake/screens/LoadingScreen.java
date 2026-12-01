@@ -48,6 +48,11 @@ public class LoadingScreen extends BaseScreen {
         renderer = new ShapeRenderer();
         font = new BitmapFont();
         font.setColor(Color.WHITE);
+        game.addSector("Antlia");
+        game.addSector("Bootes");
+        game.addSector("Carina");
+        game.addSector("Delphinus");
+        game.addSector("Eridanus");
         AssetManager manager = game.getManager();
         for (String path : ATLAS_PATHS) {
             manager.load("sprites/" + path, TextureAtlas.class);
