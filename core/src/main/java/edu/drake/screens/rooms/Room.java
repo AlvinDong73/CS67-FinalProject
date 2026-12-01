@@ -264,7 +264,7 @@ public abstract class Room extends UIScreen {
         hud.setBackground("base");
         Label name = new Label(player.getName(), uiSkin);
         Label progress1 = new Label("Room " + player.getRoom() + "/" + player.getRoomsPerLevel(game), uiSkin);
-        Label progress2 = new Label("Level " + player.getLevel() + "/5 (" + player.getLevelName(game) + ")", uiSkin);
+        Label progress2 = new Label("Sector " + player.getLevel() + "/5 (" + player.getLevelName(game) + ")", uiSkin);
         hud.row();
         hud.add(name).pad(5).left();
         hud.add(progress1).pad(5).left();
