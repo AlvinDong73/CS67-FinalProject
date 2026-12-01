@@ -70,7 +70,7 @@ public class Combat {
                         }
 
                         if (choice.toLowerCase().equals("item") & choiceList.length == 1) {
-                            System.out.println("Inventory: " + player.getInventory());
+                            System.out.println(player.getInventory());
                         }
 
                     } while (
@@ -100,7 +100,6 @@ public class Combat {
 
                         case "skill":
                             currentSkill = skillData.getSkill(choiceList[1]);
-                            System.out.println("Use skill " + currentSkill.getName());
 
                             if (currentSkill.getTarget().equals("single-target")) {
 
@@ -170,7 +169,6 @@ public class Combat {
                         case "item":
                             String itemName = choiceList[1];
                             currentItem = player.useItem(itemName);
-                            System.out.println("Use item " + currentItem.getName());
 
                             if (currentItem.getType().equals("attack")) {
                                 currentSkill = skillData.getSkill(currentItem.getSkillName());
@@ -388,11 +386,29 @@ public class Combat {
                     do {
                         int enemyChoiceIndex = random.nextInt(currentEnemy.getSkills().size());
                         String enemyChoice = currentEnemy.getSkills().get(enemyChoiceIndex);
-                        currentSkill = skillData.getSkill(enemyChoice);
-                    } while (!currentSkill.getType().equals("passive"));
+                        if (enemyChoice.equals("Guard")) {
+                            currentEnemy.guard();
+                        } else {
+                            currentSkill = skillData.getSkill(enemyChoice);
+                        }
+                    } while (!currentSkill.getType().equals("passive") | !currentEnemy.isGuarding());
 
-                    if (currentSkill.getTarget().equals("self")) {
-                        useSkill(currentEnemy, null, currentSkill);
+                    if (currentEnemy.isGuarding()) {
+                        System.out.println(currentEnemy.getName() + " guards. (Incoming damage reduced until next turn)");
+
+                    } else if (currentSkill.getType().equals("buff")) {
+                        if (currentSkill.getName().equals("Silent_prayer")) {
+                            for (Entity combatant : turnOrder) {
+                                combatant.clearStatBuffs();
+                                combatant.clearStatDebuffs();
+                            }
+
+                        } else {
+                            for (Enemy enemy : enemiesList) {
+                                useSkill(enemy, null, currentSkill);
+                            }
+                        }
+
                     } else {
                         int numHits;
                         if (currentSkill.getMinHits() != currentSkill.getMaxHits()) {

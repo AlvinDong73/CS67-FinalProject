@@ -335,7 +335,7 @@
                 "mp_cost": 10,
                 "level": 3,
                 "requirements": [["Tarukaja", "Makakaja", "Rakukaja"], ["Tarunda", "Rakunda"]],
-                "effect": "0 clears all buffs and debuffs"
+                "effect": "clears all buffs and debuffs"
             },
             "Megaton_press": {
                 "type": "strength phys",
@@ -1418,7 +1418,7 @@
                 "magic": 2,
                 "vitality": 5,
                 "agility": 3,
-                "money": 55,
+                "money": 50,
                 "skills": ["Attack", "Assault_dive", "Rampage", "Agi"],
                 "affinities": {
                     "phys": "resist",
@@ -1439,7 +1439,7 @@
                 "magic": 4,
                 "vitality": 5,
                 "agility": 5,
-                "money": 55,
+                "money": 50,
                 "skills": ["Attack", "Hama", "Assault_dive", "Dia"],
                 "affinities": {
                     "phys": "neutral",
