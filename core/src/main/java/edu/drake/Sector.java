@@ -64,20 +64,28 @@ public class Sector {
         }
     }
 
-    public ArrayList<String> getBossEncounter() {
-        return boss;
+    public ArrayList<Enemy> getBossEncounter() {
+        return asEnemyList(boss);
     }
 
-    public ArrayList<String> getEliteEncounter() {
-        return elites.get(MathUtils.random(elites.size()));
+    public ArrayList<Enemy> getEliteEncounter() {
+        return asEnemyList(elites.get(MathUtils.random(elites.size())));
     }
 
-    public ArrayList<String> getNormalEncounter(int room) {
+    public ArrayList<Enemy> getNormalEncounter(int room) {
         if (room < rooms / 2) {
-            return firstHalf.get(MathUtils.random(firstHalf.size()));
+            return asEnemyList(firstHalf.get(MathUtils.random(firstHalf.size())));
         } else {
-            return lastHalf.get(MathUtils.random(lastHalf.size()));
+            return asEnemyList(lastHalf.get(MathUtils.random(lastHalf.size())));
         }
+    }
+
+    private ArrayList<Enemy> asEnemyList(ArrayList<String> stringList) {
+        ArrayList<Enemy> returnList = new ArrayList<>();
+        for (String enemyName : stringList) {
+            returnList.add(new Enemy(enemyName));
+        }
+        return returnList;
     }
 
     public String getName() {

@@ -2,12 +2,13 @@ package edu.drake.game;
 
 import java.util.ArrayList;
 
+import edu.drake.Enemy;
 import edu.drake.Main;
 
 public class CombatData extends RoomData {
     protected ExtraRewardType rewardType;
     protected boolean completed;
-    protected ArrayList<String> enemies;
+    protected ArrayList<Enemy> enemies;
 
     public CombatData() {
         type = RoomType.COMBAT;

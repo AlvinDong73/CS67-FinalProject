@@ -401,7 +401,7 @@
                 "effect": "20 damage random-target x 1 - 3"
             },
             "Tempest": {
-                "type": "magic elec",
+                "type": "magic wind",
                 "mp_cost": 18,
                 "level": 3,
                 "requirements": ["Mazan", "Mazio", "Shock_boost"],
@@ -1209,7 +1209,7 @@
                 "vitality": 2,
                 "agility": 3,
                 "money": 15,
-                "skills": ["Attack", "Needle_shot"],
+                "skills": ["Attack", "Needle_shot", "Guard"],
                 "affinities": {
                     "phys": "neutral",
                     "pierce": "neutral",
@@ -1335,7 +1335,7 @@
                 "vitality": 4,
                 "agility": 7,
                 "money": 40,
-                "skills": ["Attack", "Lunge", "Zanma", "Rakukaja"],
+                "skills": ["Attack", "Lunge", "Zanma", "Guard"],
                 "affinities": {
                     "phys": "neutral",
                     "pierce": "neutral",
@@ -1398,7 +1398,7 @@
                 "vitality": 8,
                 "agility": 3,
                 "money": 50,
-                "skills": ["Attack", "Lunge", "Zan", "Tarukaja"],
+                "skills": ["Attack", "Lunge", "Zan", "Wind_boost"],
                 "affinities": {
                     "phys": "resist",
                     "pierce": "resist",
@@ -1419,7 +1419,7 @@
                 "vitality": 5,
                 "agility": 3,
                 "money": 50,
-                "skills": ["Attack", "Assault_dive", "Rampage", "Agi"],
+                "skills": ["Attack", "Assault_dive", "Phys_boost", "Agi"],
                 "affinities": {
                     "phys": "resist",
                     "pierce": "neutral",
@@ -1428,7 +1428,7 @@
                     "elec": "neutral",
                     "wind": "neutral",
                     "light": "weak",
-                    "dark": "neutral"
+                    "dark": "resist"
                 },
                 "common_drop": "Phys_dampener",
                 "rare_drop": "Tarukaja_incense"
@@ -1440,16 +1440,16 @@
                 "vitality": 5,
                 "agility": 5,
                 "money": 50,
-                "skills": ["Attack", "Hama", "Assault_dive", "Dia"],
+                "skills": ["Attack", "Hama", "Assault_dive", "Diarama", "Light_boost"],
                 "affinities": {
                     "phys": "neutral",
                     "pierce": "resist",
-                    "fire": "weak",
+                    "fire": "neutral",
                     "ice": "neutral",
-                    "elec": "null",
+                    "elec": "resist",
                     "wind": "weak",
-                    "light": "neutral",
-                    "dark": "neutral"
+                    "light": "null",
+                    "dark": "weak"
                 },
                 "common_drop": "Mazio_stone",
                 "rare_drop": "Elec_dampener"
@@ -1460,8 +1460,8 @@
                 "magic": 10,
                 "vitality": 6,
                 "agility": 5,
-                "money": 55,
-                "skills": ["Attack", "Zanma", "Wind_cutter", "Tarunda"],
+                "money": 300,
+                "skills": ["Attack", "Zanma", "Wind_cutter", "Tarunda", "Wind_boost"],
                 "affinities": {
                     "phys": "neutral",
                     "pierce": "weak",
@@ -1474,6 +1474,195 @@
                 },
                 "common_drop": "Magic_balm",
                 "rare_drop": "Tarunda_incense"
+            },
+            "Wendigo": {
+                "max_hp": 200,
+                "strength": 9,
+                "magic": 3,
+                "vitality": 7,
+                "agility": 4,
+                "money": 60,
+                "skills": ["Attack", "Ice_breath", "Frostburn", "Assault_dive"],
+                "affinities": {
+                    "phys": "resist",
+                    "pierce": "neutral",
+                    "fire": "weak",
+                    "ice": "null",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Mabufu_stone",
+                "rare_drop": "Vitality_balm"
+            },
+            "Poltergeist": {
+                "max_hp": 150,
+                "strength": 4,
+                "magic": 7,
+                "vitality": 2,
+                "agility": 10,
+                "money": 60,
+                "skills": ["Attack", "Mudo", "Dark_boost", "Blast_arrow", "Guard"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "neutral",
+                    "ice": "weak",
+                    "elec": "neutral",
+                    "wind": "weak",
+                    "light": "resist",
+                    "dark": "null"
+                },
+                "common_drop": "Mudo_stone",
+                "rare_drop": "Mamudo_stone"
+            },
+            "Mothman": {
+                "max_hp": 180,
+                "strength": 5,
+                "magic": 8,
+                "vitality": 5,
+                "agility": 9,
+                "money": 60,
+                "skills": ["Attack", "Wind_breath", "Icicle_shot", "Rapid_needle", "Pierce_boost"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "weak",
+                    "fire": "neutral",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Mazan_stone",
+                "rare_drop": "Agility_balm"
+            },
+            "Baphomet": {
+                "max_hp": 190,
+                "strength": 8,
+                "magic": 8,
+                "vitality": 5,
+                "agility": 5,
+                "money": 65,
+                "skills": ["Attack", "Mudo", "Scald", "Rakunda"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "drain",
+                    "ice": "weak",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "null"
+                },
+                "common_drop": "Mamudo_stone",
+                "rare_drop": "Rakunda_incense"
+            },
+            "Rakshasa": {
+                "max_hp": 210,
+                "strength": 11,
+                "magic": 6,
+                "vitality": 8,
+                "agility": 5,
+                "money": 65,
+                "skills": ["Attack", "Megaton_press", "Rampage", "Tarukaja"],
+                "affinities": {
+                    "phys": "resist",
+                    "pierce": "neutral",
+                    "fire": "neutral",
+                    "ice": "weak",
+                    "elec": "weak",
+                    "wind": "neutral",
+                    "light": "null",
+                    "dark": "null"
+                },
+                "common_drop": "Quality_medicine",
+                "rare_drop": "Strength_balm"
+            },
+            "Kikuri-hime": {
+                "max_hp": 175,
+                "strength": 3,
+                "magic": 10,
+                "vitality": 5,
+                "agility": 7,
+                "money": 65,
+                "skills": ["Attack", "Blizzard", "Frostburn", "Freeze_boost", "Recarm"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "weak",
+                    "ice": "drain",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "null",
+                    "dark": "weak"
+                },
+                "common_drop": "Mabufu_stone",
+                "rare_drop": "Makakaja_incense"
+            },
+            "Thunderbird": {
+                "max_hp": 190,
+                "strength": 5,
+                "magic": 8,
+                "vitality": 5,
+                "agility": 13,
+                "money": 65,
+                "skills": ["Attack", "Tempest", "Shockbound", "Shock_boost"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "weak",
+                    "fire": "resist",
+                    "ice": "neutral",
+                    "elec": "drain",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "resist"
+                },
+                "common_drop": "Zionga_stone",
+                "rare_drop": "Chakra_pot"
+            },
+            "Matador": {
+                "max_hp": 250,
+                "strength": 13,
+                "magic": 8,
+                "vitality": 5,
+                "agility": 7,
+                "money": 250,
+                "skills": ["Attack", "Critical_slash", "Crit_boost", "Daze_boost", "Zanma"],
+                "affinities": {
+                    "phys": "null",
+                    "pierce": "neutral",
+                    "fire": "resist",
+                    "ice": "resist",
+                    "elec": "weak",
+                    "wind": "resist",
+                    "light": "null",
+                    "dark": "null"
+                },
+                "common_drop": "Agility_balm",
+                "rare_drop": "Dekaja_incense"
+            },
+            "Horkos": {
+                "max_hp": 750,
+                "strength": 10,
+                "magic": 6,
+                "vitality": 13,
+                "agility": 5,
+                "money": 500,
+                "skills": ["Attack", "Rampage", "Rakukaja", "Scald", "Phys_boost"],
+                "affinities": {
+                    "phys": "weak",
+                    "pierce": "weak",
+                    "fire": "resist",
+                    "ice": "resist",
+                    "elec": "resist",
+                    "wind": "resist",
+                    "light": "null",
+                    "dark": "null"
+                },
+                "common_drop": "Vitality_balm",
+                "rare_drop": "Dekunda_incense"
             }
         },
         "encounters": {
@@ -1532,22 +1721,46 @@
                     ["Mithras"]
                 ],
                 "elite": [
-
+                    ["Zhen", "Zhen", "Shiisaa"],
+                    ["Nozuchi", "Shiisaa"],
+                    ["Ippon-Datara", "Ippon-Datara"],
+                    ["Wendigo"],
+                    ["Poltergeist"],
+                    ["Mothman"]
                 ]
             },
             "Carina": {
                 "rooms": 16,
                 "first_half": [
-
+                    ["Wendigo"],
+                    ["Poltergeist"],
+                    ["Poltergeist", "Poltergeist"],
+                    ["Mothman"],
+                    ["Mothman", "Mothman"],
+                    ["Wendigo", "Mothman"],
+                    ["Baphomet"],
+                    ["Baphomet", "Poltergeist"]
                 ],
                 "second_half" : [
-
+                    ["Wendigo", "Wendigo", "Baphomet"],
+                    ["Rakshasa"],
+                    ["Rakshasa", "Poltergeist"],
+                    ["Rakshasa", "Mothman"],
+                    ["Kikuri-hime", "Mothman"],
+                    ["Kikuri-hime", "Ippon-Datara"],
+                    ["Thunderbird"],
+                    ["Thunderbird", "Wendigo"],
+                    ["Thunderbird", "Thunderbird"],
+                    ["Poltergeist", "Poltergeist", "Poltergeist"],
+                    ["Mothman", "Mothman", "Mothman"]
                 ],
                 "boss": [
                     ["Nozuchi", "Horkos", "Nozuchi"]
                 ],
                 "elite": [
-
+                    ["Matador"],
+                    ["Wendigo", "Rakshasa", "Kikuri-hime"],
+                    ["Thunderbird", "Poltergeist", "Mothman"]
                 ]
             },
             "Delphinus": {
