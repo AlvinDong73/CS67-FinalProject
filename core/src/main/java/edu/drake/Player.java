@@ -38,7 +38,6 @@ public class Player extends Entity {
             this.activeSkills.add("Attack");
             this.inventory = new HashMap<>();
             this.level = 1;
-            this.room = 1;
 
             this.affinities = new HashMap<>();
             this.affinities.put("phys", "neutral");
@@ -344,5 +343,22 @@ public class Player extends Entity {
     public void nextLevel() {
         room = 1;
         level++;
+    }
+
+    public String getLevelName() {
+        switch (level) {
+            case 1:
+                return "Antlia";
+            case 2:
+                return "Bootes";
+            case 3:
+                return "Carina";
+            case 4:
+                return "Delphinus";
+            case 5:
+                return "Eridanus";
+            default:
+                return "ERROR";
+        }
     }
 }

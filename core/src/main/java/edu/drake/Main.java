@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Optional;
 
 import com.badlogic.gdx.Game;
@@ -28,6 +29,7 @@ public class Main extends Game {
     private Camera camera;
     private Viewport viewport;
     private Optional<RunState> run;
+    private ArrayList<Sector> sectors;
     private Preferences preferences;
 
     @Override
@@ -71,6 +73,14 @@ public class Main extends Game {
 
     public Preferences getPreferences() {
         return preferences;
+    }
+
+    public ArrayList<Sector> getSectors() {
+        return sectors;
+    }
+
+    public void addSector(String sector) {
+        sectors.add(new Sector(sector));
     }
 
     public void setRun(RunState state) {
