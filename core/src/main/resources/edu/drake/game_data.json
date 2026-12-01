@@ -1250,7 +1250,7 @@
                 "magic": 5,
                 "vitality": 2,
                 "agility": 4,
-                "money": 25,
+                "money": 30,
                 "skills": ["Attack", "Zan", "Hama", "Dia"],
                 "affinities": {
                     "phys": "neutral",
@@ -1271,7 +1271,7 @@
                 "magic": 1,
                 "vitality": 1,
                 "agility": 6,
-                "money": 15,
+                "money": 25,
                 "skills": ["Attack", "Mudo"],
                 "affinities": {
                     "phys": "resist",
@@ -1284,30 +1284,249 @@
                     "dark": "resist"
                 },
                 "common_drop": "Medicine",
-                "rare_drop": "Agility_incense"
+                "rare_drop": "Agility_balm"
+            },
+            "Morax": {
+                "max_hp": 300,
+                "strength": 7,
+                "magic": 2,
+                "vitality": 4,
+                "agility": 2,
+                "money": 150,
+                "skills": ["Attack", "Lunge", "Assault_dive", "Agi"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "null",
+                    "ice": "weak",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Strength_balm",
+                "rare_drop": "Rampage_stone"
+            },
+            "Shiisaa": {
+                "max_hp": 120,
+                "strength": 5,
+                "magic": 3,
+                "vitality": 3,
+                "agility": 6,
+                "money": 40,
+                "skills": ["Attack", "Zio", "Rapid_needle", "Shock_boost"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Mazio_stone",
+                "rare_drop": "Elec_dampener"
+            },
+            "Mokoi": {
+                "max_hp": 100,
+                "strength": 3,
+                "magic": 6,
+                "vitality": 4,
+                "agility": 7,
+                "money": 40,
+                "skills": ["Attack", "Lunge", "Zanma", "Rakukaja"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "neutral",
+                    "ice": "weak",
+                    "elec": "weak",
+                    "wind": "null",
+                    "light": "neutral",
+                    "dark": "resist"
+                },
+                "common_drop": "Zanma_stone",
+                "rare_drop": "Chakra_pot"
+            },
+            "Lilim": {
+                "max_hp": 110,
+                "strength": 2,
+                "magic": 8,
+                "vitality": 3,
+                "agility": 5,
+                "money": 45,
+                "skills": ["Attack", "Shock_needle", "Bufula", "Frostburn"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "weak",
+                    "fire": "neutral",
+                    "ice": "resist",
+                    "elec": "null",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Quality_medicine",
+                "rare_drop": "Chakra_pot"
+            },
+            "Zhen": {
+                "max_hp": 90,
+                "strength": 5,
+                "magic": 5,
+                "vitality": 3,
+                "agility": 9,
+                "money": 45,
+                "skills": ["Attack", "Bufu", "Needle_shot", "Rapid_needle"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Rapid_needle_orb",
+                "rare_drop": "Pierce_dampener"
+            },
+            "Nozuchi": {
+                "max_hp": 160,
+                "strength": 5,
+                "magic": 4,
+                "vitality": 8,
+                "agility": 3,
+                "money": 50,
+                "skills": ["Attack", "Lunge", "Zan", "Tarukaja"],
+                "affinities": {
+                    "phys": "resist",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "weak",
+                    "elec": "weak",
+                    "wind": "null",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Wind_dampener",
+                "rare_drop": "Rakukaja_incense"
+            },
+            "Ippon-Datara": {
+                "max_hp": 130,
+                "strength": 9,
+                "magic": 2,
+                "vitality": 5,
+                "agility": 3,
+                "money": 55,
+                "skills": ["Attack", "Assault_dive", "Rampage", "Agi"],
+                "affinities": {
+                    "phys": "resist",
+                    "pierce": "neutral",
+                    "fire": "null",
+                    "ice": "weak",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Phys_dampener",
+                "rare_drop": "Tarukaja_incense"
+            },
+            "Archangel": {
+                "max_hp": 150,
+                "strength": 7,
+                "magic": 4,
+                "vitality": 5,
+                "agility": 5,
+                "money": 55,
+                "skills": ["Attack", "Hama", "Assault_dive", "Dia"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Mazio_stone",
+                "rare_drop": "Elec_dampener"
+            },
+            "Mithras": {
+                "max_hp": 500,
+                "strength": 5,
+                "magic": 10,
+                "vitality": 6,
+                "agility": 5,
+                "money": 55,
+                "skills": ["Attack", "Zanma", "Wind_cutter", "Tarunda"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "weak",
+                    "fire": "neutral",
+                    "ice": "resist",
+                    "elec": "weak",
+                    "wind": "null",
+                    "light": "null",
+                    "dark": "neutral"
+                },
+                "common_drop": "Magic_balm",
+                "rare_drop": "Tarunda_incense"
             }
         },
         "encounters": {
             "Antlia": {
+                "rooms": 8,
                 "first_half": [
-
+                    ["Pixie"],
+                    ["Slime"],
+                    ["Pixie", "Slime"],
+                    ["Slime", "Slime"],
+                    ["Onmoraki"],
+                    ["Pixie", "Onmoraki"],
+                    ["Preta"]
                 ],
                 "second_half" : [
-
+                    ["Pixie", "Pixie"],
+                    ["Slime", "Onmoraki"],
+                    ["Slime", "Slime", "Slime"],
+                    ["Mandrake"],
+                    ["Mandrake", "Pixie"],
+                    ["Angel"],
+                    ["Specter"],
+                    ["Preta", "Slime"]
                 ],
                 "boss": [
                     ["Morax"]
                 ],
                 "elite": [
-
+                    ["Specter", "Specter"],
+                    ["Angel", "Preta"],
+                    ["Shiisaa"],
+                    ["Lilim"]
                 ]
             },
             "Bootes": {
+                "rooms": 12,
                 "first_half": [
-
+                    ["Shiisaa"],
+                    ["Zhen"],
+                    ["Zhen", "Zhen"],
+                    ["Mokoi"], ["Preta"],
+                    ["Mokoi"], ["Mokoi"],
+                    ["Lilim"]
                 ],
                 "second_half" : [
-
+                    ["Shiisaa", "Shiisaa"],
+                    ["Zhen", "Zhen", "Zhen"],
+                    ["Mokoi", "Lilim"],
+                    ["Nozuchi"],
+                    ["Ippon-Datara"],
+                    ["Ippon-Datara", "Specter"],
+                    ["Archangel"],
+                    ["Archangel", "Angel"]
                 ],
                 "boss": [
                     ["Mithras"]
@@ -1317,6 +1536,7 @@
                 ]
             },
             "Carina": {
+                "rooms": 16,
                 "first_half": [
 
                 ],
@@ -1324,13 +1544,14 @@
 
                 ],
                 "boss": [
-                    ["Onmoraki", "Horkos", "Onmoraki"]
+                    ["Nozuchi", "Horkos", "Nozuchi"]
                 ],
                 "elite": [
 
                 ]
             },
             "Delphinus": {
+                "rooms": 16,
                 "first_half": [
 
                 ],
@@ -1345,6 +1566,7 @@
                 ]
             },
             "Eridanus": {
+                "rooms": 20,
                 "first_half": [
 
                 ],

@@ -43,9 +43,9 @@ public class Combat {
                     player.clearGuard();
                     player.healOverTime();
                     player.clearTempResistances();
+                    player.clearAilment();
 
                     if (player.hasAilment() != null) {
-                        player.clearAilment();
                         System.out.println(player.getName() + " is " + player.hasAilment() + "!");
                         continue;
                     }
@@ -378,9 +378,9 @@ public class Combat {
                     
                     currentEnemy.clearGuard();
                     currentEnemy.healOverTime();
+                    currentEnemy.clearAilment();
 
                     if (currentEnemy.hasAilment() != null) {
-                        currentEnemy.clearAilment();
                         System.out.println(currentEnemy.getName() + " is " + currentEnemy.hasAilment() + "!");
                         continue;
                     }

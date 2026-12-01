@@ -125,7 +125,7 @@ public abstract class Entity implements Serializable {
     }
 
     public boolean hasAilment(String ailment) {
-        if (this.status_effects.get(ailment.toLowerCase()) == 1.0) {
+        if (this.status_effects.get(ailment.toLowerCase()) > 0) {
             return true;
         }
         return false;
@@ -134,7 +134,7 @@ public abstract class Entity implements Serializable {
     public String hasAilment() {
         String[] ailments = {"dazed", "frozen", "shocked"};
         for (String ailmentToCheck : ailments) {
-            if (this.status_effects.get(ailmentToCheck) == 1.0) {
+            if (this.status_effects.get(ailmentToCheck) > 0) {
                 return ailmentToCheck;
             }
         }
@@ -143,17 +143,17 @@ public abstract class Entity implements Serializable {
 
     public void inflictAilment(String ailment) {
         if (!hasAilment(ailment)) {
-            this.status_effects.replace(ailment, 1.0);
+            this.status_effects.replace(ailment, 2.0);
         }
     }
 
     public void clearAilment() {
         if (hasAilment("dazed")) {
-            this.status_effects.replace("dazed", 0.0);
+            this.status_effects.replace("dazed", this.status_effects.get("dazed") - 1);
         } else if (hasAilment("frozen")) {
-            this.status_effects.replace("frozen", 0.0);
+            this.status_effects.replace("frozen", this.status_effects.get("frozen") - 1);
         } else if (hasAilment("shocked")) {
-            this.status_effects.replace("shocked", 0.0);
+            this.status_effects.replace("shocked", this.status_effects.get("shocked") - 1);
         }
     }
 

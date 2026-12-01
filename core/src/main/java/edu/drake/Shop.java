@@ -113,18 +113,95 @@ public class Shop {
     }
 
     public void displayShop(Player player, SkillDatabase skillData) {
+        int refreshCounter = 0;
         while (true) {
             for (int i=0; i<shopSlots.length; i++) {
-                System.out.println((i+1) + ". " + shopSlots[i]);
+                String itemName;
+                int cost, capacity;
+
+                if (shopSlots[i] == null) {
+                    System.out.println((i+1) + ". none");
+                    continue;
+
+                } else if (i < 6) {
+                    itemName = shopSlots[i];
+                    Item currentItem = new Item(itemName);
+                    cost = currentItem.getCost();
+                    capacity = currentItem.getCapacity();
+                    System.out.println((i+1) + ". " + itemName + "  $" + cost + "   " + player.checkForItem(itemName) + "/" + capacity);
+
+                } else {
+                    itemName = shopSlots[i];
+                    Skill currentSkill = skillData.getSkill(itemName);
+                    cost = currentSkill.getLevel() * 50;
+                    System.out.println((i+1) + ". " + itemName + "  $" + cost);
+                }
             }
 
-            System.out.print("\nMake your selection (1-9): ");
+            System.out.print("\nMake your selection ($" + player.getMoney() + ", refresh cost: " + refreshCounter*10 + "): ");
             String choice = input.nextLine();
 
             if (choice.toLowerCase().equals("exit")) {
                 break;
+
             } else if (choice.toLowerCase().equals("refresh")) {
                 updateShop(player, skillData);
+                player.increaseMoney(-refreshCounter * 10);
+                refreshCounter++;
+
+            } else {
+                int shopIndex = Integer.valueOf(choice) - 1;
+                String shopSelection = shopSlots[shopIndex];
+
+                if (shopSlots[shopIndex] == null) {
+                    System.out.println("Item unavailable.\n");
+                    continue;
+
+                } else if (shopIndex < 6) {
+                    Item currentItem = new Item(shopSelection);
+
+                    if (currentItem.getCost() > player.getMoney()) {
+                        System.out.println("You do not have enough money.\n");
+                        continue;
+                    }
+
+                    if (player.checkForItem(shopSelection) == currentItem.getCapacity()) {
+                        System.out.println("You are holding too many " + shopSelection + "s.\n");
+                        continue;
+                    }
+
+                    System.out.print("Buying " + shopSelection + ". Confirm? ");
+                    String confirmation = input.nextLine();
+                    if (confirmation.toLowerCase().equals("yes")) {
+                        player.addItem(shopSelection);
+                        player.increaseMoney(-currentItem.getCost());
+                        System.out.println();
+                        continue;
+                    } else {
+                        continue;
+                    }
+
+                } else {
+                    Skill currentSkill = skillData.getSkill(shopSelection);
+                    int cost = currentSkill.getLevel() * 50;
+
+                    if (cost > player.getMoney()) {
+                        System.out.println("You do not have enough money.\n");
+                        continue;
+                    }
+
+                    System.out.print("Buying " + shopSelection + ". Confirm? ");
+                    String confirmation = input.nextLine();
+                    if (confirmation.toLowerCase().equals("yes")) {
+                        currentSkill.learnSkill(player);
+                        player.increaseMoney(-cost);
+                        shopSlots[shopIndex] = null;
+                        System.out.println();
+                        continue;
+                    } else {
+                        continue;
+                    }
+                }
             }
         }
     }

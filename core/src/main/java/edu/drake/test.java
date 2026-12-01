@@ -89,19 +89,19 @@ public class test {
         Skill nullPhys = new Skill("null_phys");
         nullPhys.learnSkill(test);
         System.out.println("\nAffinities after: " + test.getAffinities());
-
+*/
         // Combat
-        String[] testSkills = {"Wind_amp", "Wind_boost", "Agi", "Zan", "Dia"};
+        String[] testSkills = {"Lunge", "Agi", "Dia"};
         for (String skill : testSkills) {
             Skill currentSkill = skillData.getSkill(skill);
             currentSkill.learnSkill(test);
         }
 
-        String[] testItems = {"Medicine", "Medicine", "Agilao_stone", "Makakaja_incense", "Rakunda_incense", "Chakra_drop", "Elec_dampener", "Lifesaving_medicine"};
+        String[] testItems = {"Medicine", "Medicine", "Medicine", "Chakra_drop", "Chakra_drop"};
         for (String item: testItems) {
             test.addItem(item);
         }
-
+/*
         ArrayList<Enemy> testEncounter = new ArrayList<Enemy>();
         testEncounter.add(new Enemy("Pixie"));
         testEncounter.add(new Enemy("Slime"));
@@ -118,8 +118,12 @@ public class test {
         System.out.println("Inventory after (use item): " + test.getInventory());
 */
         // Shop
+        test.increaseMoney(500);
         Shop testShop = new Shop();
         testShop.updateShop(test, skillData);
         testShop.displayShop(test, skillData);
+
+        System.out.println("Skills: " + test.getSkills());
+        System.out.println(test.getInventory());
     }
 }

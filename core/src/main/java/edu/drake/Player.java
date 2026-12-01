@@ -135,7 +135,7 @@ public class Player extends Entity {
             return "Inventory is empty.";
         }
 
-        String returnString = "";
+        String returnString = "Inventory:";
         for (String itemName : this.inventory.keySet()) {
             returnString += '\n' + itemName + ": " + this.inventory.get(itemName);
         }
