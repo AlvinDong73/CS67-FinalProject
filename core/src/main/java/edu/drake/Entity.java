@@ -18,6 +18,8 @@ public abstract class Entity implements Serializable {
     protected ArrayList<String> skills;
     protected HashMap<String, String> affinities;
     protected HashMap<String, Double> status_effects;
+    protected static String[] elements = {"phys", "pierce", "fire", "ice", "elec", "wind", "light", "dark"};
+    protected static String[] stats = {"phys_attack", "magic_attack", "defense"};
 
     public String getType() {
         return this.type;
@@ -73,15 +75,12 @@ public abstract class Entity implements Serializable {
     }
 
     public String getAffinities() {
-        return
-            '\n' + "Phys: " + this.affinities.get("phys") + 
-            '\n' + "Pierce: " + this.affinities.get("pierce") +
-            '\n' + "Fire: " + this.affinities.get("fire") + 
-            '\n' + "Ice: " + this.affinities.get("ice") + 
-            '\n' + "Elec: " + this.affinities.get("elec") + 
-            '\n' + "Wind: " + this.affinities.get("wind") + 
-            '\n' + "Light: " + this.affinities.get("light") +
-            '\n' + "Dark: " + this.affinities.get("dark");
+        String returnString = "";
+        for (String element : elements) {
+            String[] affinitySet = this.affinities.get(element).split(" ");
+            returnString += "\n" + Combat.capitalize(element) + ": " + affinitySet[0];
+        }
+        return returnString;
     }
 
     public String checkResistance(String element) {
@@ -100,7 +99,6 @@ public abstract class Entity implements Serializable {
             this.status_effects.replace(stat, this.status_effects.get(stat) + amount);
         }
 
-        String[] stats = {"phys_attack", "magic_attack", "defense"};
         for (String statToCheck : stats) {
             if (this.status_effects.get(statToCheck) > 1.5) {
                 this.status_effects.replace(statToCheck, 1.5);
@@ -110,33 +108,52 @@ public abstract class Entity implements Serializable {
         }
     }
 
-    public void clearStatBoosts() {
-        String[] stats = {"phys_attack", "magic_attack", "defense"};
+    public void clearStatBuffs() {
         for (String statToCheck : stats) {
-            this.status_effects.replace(statToCheck, 1.0);
+            if (this.status_effects.get(statToCheck) > 1.0) {
+                this.status_effects.replace(statToCheck, 1.0);
+            }
+        }
+    }
+
+    public void clearStatDebuffs() {
+        for (String statToCheck : stats) {
+            if (this.status_effects.get(statToCheck) < 1.0) {
+                this.status_effects.replace(statToCheck, 1.0);
+            }
         }
     }
 
     public boolean hasAilment(String ailment) {
-        if (this.status_effects.get(ailment.toLowerCase()) == 1.0) {
+        if (this.status_effects.get(ailment.toLowerCase()) > 0) {
             return true;
         }
         return false;
     }
 
+    public String hasAilment() {
+        String[] ailments = {"dazed", "frozen", "shocked"};
+        for (String ailmentToCheck : ailments) {
+            if (this.status_effects.get(ailmentToCheck) > 0) {
+                return ailmentToCheck;
+            }
+        }
+        return null;
+    }
+
     public void inflictAilment(String ailment) {
         if (!hasAilment(ailment)) {
-            this.status_effects.replace(ailment, 1.0);
+            this.status_effects.replace(ailment, 2.0);
         }
     }
 
     public void clearAilment() {
         if (hasAilment("dazed")) {
-            this.status_effects.replace("dazed", 0.0);
+            this.status_effects.replace("dazed", this.status_effects.get("dazed") - 1);
         } else if (hasAilment("frozen")) {
-            this.status_effects.replace("frozen", 0.0);
+            this.status_effects.replace("frozen", this.status_effects.get("frozen") - 1);
         } else if (hasAilment("shocked")) {
-            this.status_effects.replace("shocked", 0.0);
+            this.status_effects.replace("shocked", this.status_effects.get("shocked") - 1);
         }
     }
 
@@ -187,6 +204,7 @@ public abstract class Entity implements Serializable {
     public String toString() {
         return
             this.name + ": " + this.hp + "/" + this.max_hp + "HP" + '\n' +
+            "Phys attack: " + getStatBooster("phys_attack") + " | Magic attack: " + getStatBooster("magic_attack") + " | Defense: " + getStatBooster("defense") + "\n" +
             "St: " + this.strength + " | Ma: " + this.magic + " | Vi: " + this.vitality + " | Ag: " + this.agility + 
             this.getAffinities();
     }

@@ -10,7 +10,7 @@ import java.util.List;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class Skill implements Serializable {
+public class Skill implements Serializable, HasLevel {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private String originalID;
     private String name;
@@ -119,18 +119,21 @@ public class Skill implements Serializable {
                 break;
 
             case "buff":
-                this.cost = skillData.get("mp_cost").asInt();
+                    this.cost = skillData.get("mp_cost").asInt();
 
-                if (Double.valueOf(this.effect[0]) < 0 | this.name.equals("Dekaja")) {
+                    if (this.name.equals("Silent_prayer")) {
+                        this.target = "universal";
+                    } else {
+                        this.target = "self";
+                    }
+                    break;
+                
+                case "debuff":
+                    this.cost = skillData.get("mp_cost").asInt();
                     this.target = "all";
-                } else {
-                    this.target = "self";
-                }
-                break;
 
-            case "passive":
-
-                break;
+                case "passive":
+                    break;
         }
     }
 
@@ -240,15 +243,18 @@ public class Skill implements Serializable {
                 case "buff":
                     this.cost = skillData.get("mp_cost").asInt();
 
-                    if (Double.valueOf(this.effect[0]) < 0 | this.name.equals("Dekaja")) {
-                        this.target = "all";
+                    if (this.name.equals("Silent_prayer")) {
+                        this.target = "universal";
                     } else {
                         this.target = "self";
                     }
                     break;
+                
+                case "debuff":
+                    this.cost = skillData.get("mp_cost").asInt();
+                    this.target = "all";
 
                 case "passive":
-
                     break;
             }
 

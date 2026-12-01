@@ -102,13 +102,13 @@
                 "type": "passive boost",
                 "level": 2,
                 "requirements": ["Bufu"],
-                "effect": "1.1 x freeze_chance"
+                "effect": "10 % freeze_chance"
             },
             "Shock_boost": {
                 "type": "passive boost",
                 "level": 2,
                 "requirements": ["Zio"],
-                "effect": "1.1 x shock_chance"
+                "effect": "10 % shock_chance"
             },
             "Tarukaja": {
                 "type": "buff phys",
@@ -296,13 +296,13 @@
                 "type": "passive boost",
                 "level": 3,
                 "requirements": ["Bufula", "Mabufu"],
-                "effect": "1.2 x ice damage + 1.2 x freeze_chance"
+                "effect": "1.2 x ice damage"
             },
             "Elec_boost": {
                 "type": "passive boost",
                 "level": 3,
                 "requirements": ["Zionga", "Mazio"],
-                "effect": "1.2 x elec damage + 1.2 x shock_chance"
+                "effect": "1.2 x elec damage"
             },
             "Wind_boost": {
                 "type": "passive boost",
@@ -317,18 +317,25 @@
                 "effect": "1.25 x heal recovery"
             },
             "Tarunda": {
-                "type": "buff attack",
+                "type": "debuff attack",
                 "mp_cost": 12,
                 "level": 3,
                 "requirements": ["Rakukaja", ["Diarama", "Life_gain", "Life_aid"]],
                 "effect": "-0.25 attack"
             },
             "Rakunda": {
-                "type": "buff defense",
+                "type": "debuff defense",
                 "mp_cost": 12,
                 "level": 3,
                 "requirements": [["Tarukaja", "Makakaja"], ["Berserk", "Rapid_needle", "Agilao", "Bufula", "Zionga", "Zanma"]],
                 "effect": "-0.25 defense"
+            },
+            "Silent_prayer": {
+                "type": "buff clear",
+                "mp_cost": 10,
+                "level": 3,
+                "requirements": [["Tarukaja", "Makakaja", "Rakukaja"], ["Tarunda", "Rakunda"]],
+                "effect": "0 clears all buffs and debuffs"
             },
             "Megaton_press": {
                 "type": "strength phys",
@@ -456,13 +463,13 @@
                 "type": "passive boost",
                 "level": 4,
                 "requirements": ["Ice_boost", ["Ice_breath", "Blizzard"]],
-                "effect": "1.4 x ice damage"
+                "effect": "1.4 x ice damage + 10 % freeze_chance"
             },
             "Elec_amp": {
                 "type": "passive boost",
                 "level": 4,
                 "requirements": ["Elec_boost", ["Shockbound", "Tempest"]],
-                "effect": "1.4 x elec damage"
+                "effect": "1.4 x elec damage + 10 % shock_chance"
             },
             "Wind_amp": {
                 "type": "passive boost",
@@ -492,13 +499,13 @@
                 "type": "passive boost",
                 "level": 4,
                 "requirements": [["Megaton_press", "Rampage", "Blast_arrow"]],
-                "effect": "1.1 x daze_chance"
+                "effect": "10 % daze_chance"
             },
             "Ailment_boost": {
                 "type": "passive boost",
                 "level": 4,
-                "requirements": ["Freeze_boost", "Shock_boost", ["Frostburn", "Blizzard", "Tempest", "Shock_shot", "Icicle_shot"]],
-                "effect": "1.2 x ailment_chance"
+                "requirements": ["Freeze_boost", "Shock_boost", ["Frostburn", "Blizzard", "Tempest", "Shock_needle", "Icicle_shot"]],
+                "effect": "1.5 x ailment_chance"
             },
             "Crit_amp": {
                 "type": "passive boost",
@@ -527,6 +534,13 @@
                 "requirements": ["Rakukaja", "Tarunda", ["Recarm", "Life_gain", "Mana_gain"]],
                 "effect": "0.5 defense"
             },
+            "Dekunda": {
+                "type": "buff clear",
+                "level": 4,
+                "mp_cost": 15,
+                "requirements": ["Silent_prayer", ["Charge", "Concentrate", "Fortify"]],
+                "effect": "0 clears own debuffs"
+            },
             "Critical_slash": {
                 "type": "strength phys",
                 "hp_cost": 15,
@@ -540,13 +554,6 @@
                 "level": 4,
                 "requirements": ["Hama", ["Megaton_press", "Rampage", "Scald"]],
                 "effect": "75 damage 15 % crit"
-            },
-            "Shock_shot": {
-                "type": "strength elec",
-                "hp_cost": 14,
-                "level": 3,
-                "requirements": [["Zionga", "Mazio"], ["Rapid_needle", "Shock_needle"], "Rakunda"],
-                "effect": "45 damage 20 % crit single-target + debuff defense -0.25"
             },
             "Blight": {
                 "type": "strength phys",
@@ -702,19 +709,32 @@
                 "requirements": ["Megido", ["Agidyne", "Bufudyne", "Ziodyne", "Zandyne"], ["Maragion", "Mabufula", "Mazionga", "Mazanma"]],
                 "effect": "1.5 x magic damage + mp_cost x 0.75"
             },
+            "Item_boost": {
+                "type": "passive boost",
+                "level": 5,
+                "requirements": [["Life_lift", "Mana_lift"], ["Divine_shot", "Deathbound", "Blizzard", "Tempest"], ["Silent_prayer", "Samarecarm"]],
+                "effect": "increase item effectivity"
+            },
             "War_cry": {
-                "type": "buff attack",
+                "type": "debuff attack",
                 "mp_cost": 24,
                 "level": 5,
                 "requirements": ["Fortify", "Diarahan", "Heal_amp"],
                 "effect": "-0.5 attack"
             },
             "Acid_breath": {
-                "type": "buff defense",
+                "type": "debuff defense",
                 "mp_cost": 24,
                 "level": 5,
                 "requirements": ["Charge", "Concentrate", ["Divine_shot", "Tathlum_shot", "Agidyne", "Bufudyne", "Ziodyne", "Zandyne"]],
                 "effect": "-0.5 attack"
+            },
+            "Dekaja": {
+                "type": "debuff clear",
+                "level": 5,
+                "mp_cost": 15,
+                "requirements": ["Silent_prayer", ["War_cry", "Acid_breath"]],
+                "effect": "0 clears enemy buffs"
             },
             "Freikugel": {
                 "type": "strength non-elemental",
@@ -722,13 +742,6 @@
                 "level": 5,
                 "requirements": ["Apt_pupil", ["Divine_shot", "Blight", "Deathbound"]],
                 "effect": "100 damage 15 % crit"
-            },
-            "Laevateinn": {
-                "type": "strength fire",
-                "hp_cost": 30,
-                "level": 5,
-                "requirements": [["Agidyne", "Maragion"], ["Critical_slash", "Deathbound"]],
-                "effect": "80 damage 45 % crit"
             },
             "Hades_blast": {
                 "type": "strength phys",
@@ -758,6 +771,13 @@
                 "requirements": ["Agidyne", "Maragion", "Mazanma"],
                 "effect": "80 damage all"
             },
+            "Laevateinn": {
+                "type": "magic phys",
+                "mp_cost": 45,
+                "level": 5,
+                "requirements": [["Agidyne", "Maragion"], ["Megaton_press", "Rampage", "Scald"]],
+                "effect": "90 damage"
+            },
             "Ice_age": {
                 "type": "magic ice",
                 "mp_cost": 44,
@@ -779,12 +799,343 @@
                 "requirements": ["Zandyne", "Mazanma", "Mazionga"],
                 "effect": "80 damage all"
             },
+            "Hamaon": {
+                "type": "magic light",
+                "mp_cost": 35,
+                "level": 5,
+                "requirements": ["Mahama", "Mana_surge", "Magic_mastery"],
+                "effect": "70 damage"
+            },
+            "Mudoon": {
+                "type": "magic dark",
+                "mp_cost": 35,
+                "level": 5,
+                "requirements": ["Mamudo", "Life_surge", "Magic_mastery"],
+                "effect": "70 damage"
+            },
             "Megidolaon": {
                 "type": "magic non-elemental",
                 "mp_cost": 50,
                 "level": 5,
                 "requirements": ["Agidyne", "Bufudyne", "Ziodyne", "Zandyne"],
                 "effect": "100 damage all"
+            }
+        },
+        "items": {
+            "Medicine": {
+                "type": "recovery hp",
+                "level": 1,
+                "cost": 5,
+                "capacity": 50,
+                "effect": "25 % hp"
+            },
+            "Chakra_drop": {
+                "type": "recovery mp",
+                "level": 1,
+                "cost": 10,
+                "capacity": 50,
+                "effect": "10 % mp"
+            },
+            "Fire_dampener": {
+                "type": "shield fire",
+                "level": 1,
+                "cost": 50,
+                "capacity": 3,
+                "effect": "increase fire affinity 3 turns"
+            },
+            "Ice_dampener": {
+                "type": "shield ice",
+                "level": 1,
+                "cost": 50,
+                "capacity": 3,
+                "effect": "increase ice affinity 3 turns"
+            },
+            "Elec_dampener": {
+                "type": "shield elec",
+                "level": 1,
+                "cost": 50,
+                "capacity": 3,
+                "effect": "increase elec affinity 3 turns"
+            },
+            "Wind_dampener": {
+                "type": "shield wind",
+                "level": 1,
+                "cost": 50,
+                "capacity": 3,
+                "effect": "increase wind affinity 3 turns"
+            },
+            "Light_dampener": {
+                "type": "shield light",
+                "level": 1,
+                "cost": 50,
+                "capacity": 3,
+                "effect": "increase light affinity 3 turns"
+            },
+            "Dark_dampener": {
+                "type": "shield dark",
+                "level": 1,
+                "cost": 50,
+                "capacity": 3,
+                "effect": "increase dark affinity 3 turns"
+            },
+            "Rapid_needle_orb": {
+                "type": "attack pierce",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "15 pierce damage random-target 15 % crit x 1 - 3"
+            },
+            "Agilao_stone": {
+                "type": "attack fire",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "35 fire damage"
+            },
+            "Maragi_stone": {
+                "type": "attack fire",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "20 fire damage all"
+            },
+            "Bufula_stone": {
+                "type": "attack ice",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "35 ice damage"
+            },
+            "Mabufu_stone": {
+                "type": "attack ice",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "20 ice damage all"
+            },
+            "Zionga_stone": {
+                "type": "attack elec",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "35 elec damage"
+            },
+            "Mazio_stone": {
+                "type": "attack elec",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "20 elec damage all"
+            },
+            "Zanma_stone": {
+                "type": "attack wind",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "35 wind damage"
+            },
+            "Mazan_stone": {
+                "type": "attack wind",
+                "level": 2,
+                "cost": 15,
+                "capacity": 10,
+                "effect": "20 wind damage all"
+            },
+            "Quality_medicine": {
+                "type": "recovery hp",
+                "level": 2,
+                "cost": 20,
+                "capacity": 25,
+                "effect": "50 % hp"
+            },
+            "Chakra_pot": {
+                "type": "recovery mp",
+                "level": 2,
+                "cost": 25,
+                "capacity": 25,
+                "effect": "25 % mp"
+            },
+            "Phys_dampener": {
+                "type": "shield phys",
+                "level": 2,
+                "cost": 75,
+                "capacity": 3,
+                "effect": "increase phys affinity 3 turns"
+            },
+            "Pierce_dampener": {
+                "type": "shield pierce",
+                "level": 2,
+                "cost": 75,
+                "capacity": 3,
+                "effect": "increase pierce affinity 3 turns"
+            },
+            "Rampage_stone": {
+                "type": "attack phys",
+                "level": 3,
+                "cost": 35,
+                "capacity": 7,
+                "effect": "25 phys damage all 10 % crit x 2 - 3"
+            },
+            "Hama_stone": {
+                "type": "attack light",
+                "level": 3,
+                "cost": 30,
+                "capacity": 7,
+                "effect": "45 light damage"
+            },
+            "Mahama_stone": {
+                "type": "attack light",
+                "level": 3,
+                "cost": 45,
+                "capacity": 7,
+                "effect": "55 light damage all"
+            },
+            "Mudo_stone": {
+                "type": "attack dark",
+                "level": 3,
+                "cost": 30,
+                "capacity": 7,
+                "effect": "45 dark damage"
+            },
+            "Mamudo_stone": {
+                "type": "attack dark",
+                "level": 3,
+                "cost": 45,
+                "capacity": 7,
+                "effect": "55 dark damage all"
+            },
+            "Tarukaja_incense": {
+                "type": "buff phys_attack",
+                "level": 3,
+                "cost": 35,
+                "capacity": 8,
+                "effect": "0.25 phys_attack"
+            },
+            "Makakaja_incense": {
+                "type": "buff magic_attack",
+                "level": 3,
+                "cost": 35,
+                "capacity": 8,
+                "effect": "0.25 magic_attack"
+            },
+            "Rakukaja_incense": {
+                "type": "buff defense",
+                "level": 3,
+                "cost": 35,
+                "capacity": 8,
+                "effect": "0.25 defense"
+            },
+            "Tarunda_incense": {
+                "type": "debuff attack",
+                "level": 3,
+                "cost": 40,
+                "capacity": 8,
+                "effect": "-0.25 attack"
+            },
+            "Rakunda_incense": {
+                "type": "debuff defense",
+                "level": 3,
+                "cost": 40,
+                "capacity": 8,
+                "effect": "-0.25 defense"
+            },
+            "Megido_stone": {
+                "type": "attack non-elemental",
+                "level": 4,
+                "cost": 60,
+                "capacity": 5,
+                "effect": "60 non-elemental damage all"
+            },
+            "Strength_balm": {
+                "type": "stat strength",
+                "level": 4,
+                "cost": 100,
+                "capacity": 99,
+                "effect": "increase strength"
+            },
+            "Magic_balm": {
+                "type": "stat magic",
+                "level": 4,
+                "cost": 100,
+                "capacity": 99,
+                "effect": "increase magic"
+            },
+            "Vitality_balm": {
+                "type": "stat vitality",
+                "level": 4,
+                "cost": 100,
+                "capacity": 99,
+                "effect": "increase vitality"
+            },
+            "Agility_balm": {
+                "type": "stat agility",
+                "level": 4,
+                "cost": 100,
+                "capacity": 99,
+                "effect": "increase agility"
+            },
+            "Expensive_medicine": {
+                "type": "recovery hp",
+                "level": 4,
+                "cost": 50,
+                "capacity": 10,
+                "effect": "75 % hp"
+            },
+            "Great_chakra": {
+                "type": "recovery mp",
+                "level": 4,
+                "cost": 60,
+                "capacity": 7,
+                "effect": "50 % mp"
+            },
+            "Dekaja_incense": {
+                "type": "debuff clear",
+                "level": 4,
+                "cost": 55,
+                "capacity": 5,
+                "effect": "clears enemy buffs"
+            },
+            "Dekunda_incense": {
+                "type": "buff clear",
+                "level": 4,
+                "cost": 55,
+                "capacity": 5,
+                "effect": "clears own debuffs"
+            },
+            "Phys_mirror": {
+                "type": "shield strength",
+                "level": 5,
+                "cost": 75,
+                "capacity": 1,
+                "effect": "reflect strength attacks 1 turn"
+            },
+            "Magic_mirror": {
+                "type": "shield magic",
+                "level": 5,
+                "cost": 75,
+                "capacity": 1,
+                "effect": "reflect magic attacks 1 turn"
+            },
+            "Soma": {
+                "type": "recovery hp/mp",
+                "level": 5,
+                "cost": 100,
+                "capacity": 2,
+                "effect": "100 % hp and mp"
+            },
+            "Lifesaving_medicine": {
+                "type": "recovery hp",
+                "level": 5,
+                "cost": 150,
+                "capacity": 1,
+                "effect": "50 % hp infinite uses"
+            },
+            "Chakra_elixir": {
+                "type": "recovery mp",
+                "level": 5,
+                "cost": 200,
+                "capacity": 1,
+                "effect": "25 % mp infinite uses"
             }
         },
         "enemies": {
@@ -806,7 +1157,8 @@
                     "light": "neutral",
                     "dark": "neutral"
                 },
-                "drops": ["Medicine", "Zionga_stone"]
+                "common_drop": "Medicine",
+                "rare_drop": "Zionga_stone"
             },
             "Slime": {
                 "max_hp": 70,
@@ -826,7 +1178,8 @@
                     "light": "weak",
                     "dark": "neutral"
                 },
-                "drops": []
+                "common_drop": null,
+                "rare_drop": "Mudo_stone"
             },
             "Onmoraki": {
                 "max_hp": 55,
@@ -846,7 +1199,8 @@
                     "light": "neutral",
                     "dark": "neutral"
                 },
-                "drops": ["Medicine", "Chakra_drop"]
+                "common_drop": "Medicine",
+                "rare_drop": "Chakra_drop"
             },
             "Mandrake": {
                 "max_hp": 60,
@@ -866,7 +1220,8 @@
                     "light": "neutral",
                     "dark": "neutral"
                 },
-                "drops": ["Medicine", "Needle_orb"]
+                "common_drop": "Medicine",
+                "rare_drop": "Rapid_needle_orb"
             },
             "Preta": {
                 "max_hp": 80,
@@ -886,7 +1241,8 @@
                     "light": "neutral",
                     "dark": "neutral"
                 },
-                "drops": ["Medicine", "Bufula_stone"]
+                "common_drop": "Medicine",
+                "rare_drop": "Bufula_stone"
             },
             "Angel": {
                 "max_hp": 70,
@@ -894,7 +1250,7 @@
                 "magic": 5,
                 "vitality": 2,
                 "agility": 4,
-                "money": 25,
+                "money": 30,
                 "skills": ["Attack", "Zan", "Hama", "Dia"],
                 "affinities": {
                     "phys": "neutral",
@@ -906,7 +1262,8 @@
                     "light": "null",
                     "dark": "weak"
                 },
-                "drops": ["Medicine", "Chakra_drop", "Hama_stone"]
+                "common_drop": "Chakra_drop",
+                "rare_drop": "Hama_stone"
             },
             "Specter": {
                 "max_hp": 50,
@@ -914,7 +1271,7 @@
                 "magic": 1,
                 "vitality": 1,
                 "agility": 6,
-                "money": 15,
+                "money": 25,
                 "skills": ["Attack", "Mudo"],
                 "affinities": {
                     "phys": "resist",
@@ -926,116 +1283,301 @@
                     "light": "weak",
                     "dark": "resist"
                 },
-                "drops": ["Medicine", "Mudo_stone"]
+                "common_drop": "Medicine",
+                "rare_drop": "Agility_balm"
+            },
+            "Morax": {
+                "max_hp": 300,
+                "strength": 7,
+                "magic": 2,
+                "vitality": 4,
+                "agility": 2,
+                "money": 150,
+                "skills": ["Attack", "Lunge", "Assault_dive", "Agi"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "null",
+                    "ice": "weak",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Strength_balm",
+                "rare_drop": "Rampage_stone"
+            },
+            "Shiisaa": {
+                "max_hp": 120,
+                "strength": 5,
+                "magic": 3,
+                "vitality": 3,
+                "agility": 6,
+                "money": 40,
+                "skills": ["Attack", "Zio", "Rapid_needle", "Shock_boost"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Mazio_stone",
+                "rare_drop": "Elec_dampener"
+            },
+            "Mokoi": {
+                "max_hp": 100,
+                "strength": 3,
+                "magic": 6,
+                "vitality": 4,
+                "agility": 7,
+                "money": 40,
+                "skills": ["Attack", "Lunge", "Zanma", "Rakukaja"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "neutral",
+                    "fire": "neutral",
+                    "ice": "weak",
+                    "elec": "weak",
+                    "wind": "null",
+                    "light": "neutral",
+                    "dark": "resist"
+                },
+                "common_drop": "Zanma_stone",
+                "rare_drop": "Chakra_pot"
+            },
+            "Lilim": {
+                "max_hp": 110,
+                "strength": 2,
+                "magic": 8,
+                "vitality": 3,
+                "agility": 5,
+                "money": 45,
+                "skills": ["Attack", "Shock_needle", "Bufula", "Frostburn"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "weak",
+                    "fire": "neutral",
+                    "ice": "resist",
+                    "elec": "null",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Quality_medicine",
+                "rare_drop": "Chakra_pot"
+            },
+            "Zhen": {
+                "max_hp": 90,
+                "strength": 5,
+                "magic": 5,
+                "vitality": 3,
+                "agility": 9,
+                "money": 45,
+                "skills": ["Attack", "Bufu", "Needle_shot", "Rapid_needle"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Rapid_needle_orb",
+                "rare_drop": "Pierce_dampener"
+            },
+            "Nozuchi": {
+                "max_hp": 160,
+                "strength": 5,
+                "magic": 4,
+                "vitality": 8,
+                "agility": 3,
+                "money": 50,
+                "skills": ["Attack", "Lunge", "Zan", "Tarukaja"],
+                "affinities": {
+                    "phys": "resist",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "weak",
+                    "elec": "weak",
+                    "wind": "null",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Wind_dampener",
+                "rare_drop": "Rakukaja_incense"
+            },
+            "Ippon-Datara": {
+                "max_hp": 130,
+                "strength": 9,
+                "magic": 2,
+                "vitality": 5,
+                "agility": 3,
+                "money": 55,
+                "skills": ["Attack", "Assault_dive", "Rampage", "Agi"],
+                "affinities": {
+                    "phys": "resist",
+                    "pierce": "neutral",
+                    "fire": "null",
+                    "ice": "weak",
+                    "elec": "neutral",
+                    "wind": "neutral",
+                    "light": "weak",
+                    "dark": "neutral"
+                },
+                "common_drop": "Phys_dampener",
+                "rare_drop": "Tarukaja_incense"
+            },
+            "Archangel": {
+                "max_hp": 150,
+                "strength": 7,
+                "magic": 4,
+                "vitality": 5,
+                "agility": 5,
+                "money": 55,
+                "skills": ["Attack", "Hama", "Assault_dive", "Dia"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "resist",
+                    "fire": "weak",
+                    "ice": "neutral",
+                    "elec": "null",
+                    "wind": "weak",
+                    "light": "neutral",
+                    "dark": "neutral"
+                },
+                "common_drop": "Mazio_stone",
+                "rare_drop": "Elec_dampener"
+            },
+            "Mithras": {
+                "max_hp": 500,
+                "strength": 5,
+                "magic": 10,
+                "vitality": 6,
+                "agility": 5,
+                "money": 55,
+                "skills": ["Attack", "Zanma", "Wind_cutter", "Tarunda"],
+                "affinities": {
+                    "phys": "neutral",
+                    "pierce": "weak",
+                    "fire": "neutral",
+                    "ice": "resist",
+                    "elec": "weak",
+                    "wind": "null",
+                    "light": "null",
+                    "dark": "neutral"
+                },
+                "common_drop": "Magic_balm",
+                "rare_drop": "Tarunda_incense"
             }
         },
-        "locations": {
-            "Forest": {
-                "description": "Dark, and old. No light seeps through the treetops.",
-                "enemies": [
-                    "Anomaly",
-                    "Skeleton"
+        "encounters": {
+            "Antlia": {
+                "rooms": 8,
+                "first_half": [
+                    ["Pixie"],
+                    ["Slime"],
+                    ["Pixie", "Slime"],
+                    ["Slime", "Slime"],
+                    ["Onmoraki"],
+                    ["Pixie", "Onmoraki"],
+                    ["Preta"]
                 ],
-                "allies": [
-                    "Elf"
+                "second_half" : [
+                    ["Pixie", "Pixie"],
+                    ["Slime", "Onmoraki"],
+                    ["Slime", "Slime", "Slime"],
+                    ["Mandrake"],
+                    ["Mandrake", "Pixie"],
+                    ["Angel"],
+                    ["Specter"],
+                    ["Preta", "Slime"]
                 ],
-                "loot": [
-                    "Potion",
-                    "Tome"
+                "boss": [
+                    ["Morax"]
                 ],
-                "coords": [
-                    0,
-                    3
+                "elite": [
+                    ["Specter", "Specter"],
+                    ["Angel", "Preta"],
+                    ["Shiisaa"],
+                    ["Lilim"]
                 ]
             },
-            "Cave": {
-                "description": "A faint drip, seemingly miles back. The shuffling of many feet, in the darkness..",
-                "enemies": [
-                    "Kobold",
-                    "Wight"
+            "Bootes": {
+                "rooms": 12,
+                "first_half": [
+                    ["Shiisaa"],
+                    ["Zhen"],
+                    ["Zhen", "Zhen"],
+                    ["Mokoi"], ["Preta"],
+                    ["Mokoi"], ["Mokoi"],
+                    ["Lilim"]
                 ],
-                "allies": [
-                    "Dwarf"
+                "second_half" : [
+                    ["Shiisaa", "Shiisaa"],
+                    ["Zhen", "Zhen", "Zhen"],
+                    ["Mokoi", "Lilim"],
+                    ["Nozuchi"],
+                    ["Ippon-Datara"],
+                    ["Ippon-Datara", "Specter"],
+                    ["Archangel"],
+                    ["Archangel", "Angel"]
                 ],
-                "loot": [
-                    "Potion",
-                    "Potion"
+                "boss": [
+                    ["Mithras"]
                 ],
-                "coords": [
-                    0,
-                    1
+                "elite": [
+
                 ]
             },
-            "Town": {
-                "description": "A bustling town square, a whirl of kind faces, ale, and merriment. A smith labors at her anvil.",
-                "enemies": [
-                    "Skeleton",
-                    "Kobold"
+            "Carina": {
+                "rooms": 16,
+                "first_half": [
+
                 ],
-                "allies": [
-                    "Wizard"
+                "second_half" : [
+
                 ],
-                "loot": [
-                    "Scroll",
-                    "Potion"
+                "boss": [
+                    ["Nozuchi", "Horkos", "Nozuchi"]
                 ],
-                "coords": [
-                    0,
-                    0
+                "elite": [
+
                 ]
             },
-            "City": {
-                "description": "Old monuments and buildings in some lost architectural style. Many eyes peer out of towers.",
-                "enemies": [
-                    "Wight",
-                    "Skeleton"
+            "Delphinus": {
+                "rooms": 16,
+                "first_half": [
+
                 ],
-                "allies": [
-                    "Wizard"
+                "second_half" : [
+
                 ],
-                "loot": [
-                    "Scroll",
-                    "Scroll"
+                "boss": [
+                    ["Asura"]
                 ],
-                "coords": [
-                    0,
-                    2
+                "elite": [
+
                 ]
             },
-            "Desert": {
-                "description": "Waves of sand, a surface like glass, radiating heat. You can make out distant features. Or are they just mirages?",
-                "enemies": [
-                    "Anomaly",
-                    "Kobold"
+            "Eridanus": {
+                "rooms": 20,
+                "first_half": [
+
                 ],
-                "allies": [
-                    "Dwarf"
+                "second_half" : [
+
                 ],
-                "loot": [
-                    "Potion",
-                    "Scroll"
+                "boss": [
+                    ["Ouroboros"]
                 ],
-                "coords": [
-                    1,
-                    1
-                ]
-            },
-            "Mountains": {
-                "description": "Jagged peaks protrude from an indiscernible mass of snow.",
-                "enemies": [
-                    "Anomaly",
-                    "Wight"
-                ],
-                "allies": [
-                    "Saytr"
-                ],
-                "loot": [
-                    "Potion",
-                    "Potion"
-                ],
-                "coords": [
-                    1,
-                    2
+                "elite": [
+
                 ]
             }
         }

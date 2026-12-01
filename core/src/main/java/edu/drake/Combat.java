@@ -10,11 +10,13 @@ public class Combat {
     private static String target;
     private static Entity currentEnemy;
     private static Skill currentSkill;
+    private static Item currentItem;
     private static boolean allEnemiesDefeated;
     private static Scanner input;
     private static Random random = new Random();
+    private static int dazeChance, freezeChance, shockChance;
 
-    public static boolean startCombat(Player player, ArrayList<Enemy> enemiesList) {
+    public static boolean startCombat(Player player, ArrayList<Enemy> enemiesList, SkillDatabase skillData) {
         allEnemiesDefeated = false;
         input = new Scanner(System.in);
         turnOrder = new ArrayList<Entity>();
@@ -38,9 +40,15 @@ public class Combat {
                 if (turnOrder.get(i).getType().equals("player")) {
                     System.out.println("\n------ " + player.getName() + "'s turn ------");
 
-                    player.clearAilment();
                     player.clearGuard();
                     player.healOverTime();
+                    player.clearTempResistances();
+                    player.clearAilment();
+
+                    if (player.hasAilment() != null) {
+                        System.out.println(player.getName() + " is " + player.hasAilment() + "!");
+                        continue;
+                    }
 
                     String choice = "";
                     String[] choiceList;
@@ -91,7 +99,7 @@ public class Combat {
                             break;
 
                         case "skill":
-                            currentSkill = new Skill(choiceList[1]);
+                            currentSkill = skillData.getSkill(choiceList[1]);
                             System.out.println("Use skill " + currentSkill.getName());
 
                             if (currentSkill.getTarget().equals("single-target")) {
@@ -141,8 +149,14 @@ public class Combat {
                                     useSkill(player, currentEnemy, currentSkill);
                                 }
 
-                            } else if (currentSkill.getTarget().equals("self")) {
+                            } else if (currentSkill.getTarget().equals("self")) { // Buffs or healing
                                 useSkill(player, null, currentSkill);
+
+                            } else if (currentSkill.getTarget().equals("universal")) { // Silent prayer
+                                for (Entity combatant : turnOrder) {
+                                    combatant.clearStatBuffs();
+                                    combatant.clearStatDebuffs();
+                                }
                             }
 
                             if (currentSkill.getType().equals("strength")) {
@@ -151,11 +165,190 @@ public class Combat {
                             } else {
                                 player.increaseMP(-currentSkill.getCost());
                             }
-
-                        break;
+                            break;
 
                         case "item":
-                            System.out.println("Use item " + choiceList[1]);
+                            String itemName = choiceList[1];
+                            currentItem = player.useItem(itemName);
+                            System.out.println("Use item " + currentItem.getName());
+
+                            if (currentItem.getType().equals("attack")) {
+                                currentSkill = skillData.getSkill(currentItem.getSkillName());
+
+                                if (player.checkForSkill("Item_boost")) {
+                                    switch (currentSkill.getName()) {
+                                        case "Rampage":
+                                            currentSkill = skillData.getSkill("Blight");
+                                            break;
+
+                                        case "Rapid_needle":
+                                            currentSkill = skillData.getSkill("Blast_arrow");
+                                            break;
+
+                                        case "Agilao":
+                                            currentSkill = skillData.getSkill("Agidyne");
+                                            break;
+
+                                        case "Maragi":
+                                            currentSkill = skillData.getSkill("Maragion");
+                                            break;
+
+                                        case "Bufula":
+                                            currentSkill = skillData.getSkill("Bufudyne");
+                                            break;
+
+                                        case "Mabufu":
+                                            currentSkill = skillData.getSkill("Mabufula");
+                                            break;
+
+                                        case "Zionga":
+                                            currentSkill = skillData.getSkill("Ziodyne");
+                                            break;
+
+                                        case "Mazio":
+                                            currentSkill = skillData.getSkill("Mazionga");
+                                            break;
+
+                                        case "Zanma":
+                                            currentSkill = skillData.getSkill("Zandyne");
+                                            break;
+
+                                        case "Mazan":
+                                            currentSkill = skillData.getSkill("Mazanma");
+                                            break;
+
+                                        case "Hama":
+                                            currentSkill = skillData.getSkill("Mahama");
+                                            break;
+
+                                        case "Mahama":
+                                            currentSkill = skillData.getSkill("Hamaon");
+                                            break;
+
+                                        case "Mudo":
+                                            currentSkill = skillData.getSkill("Mamudo");
+                                            break;
+
+                                        case "Mamudo":
+                                            currentSkill = skillData.getSkill("Mudoon");
+                                            break;
+
+                                        case "Megido":
+                                            currentSkill = skillData.getSkill("Megidolaon");
+                                            break;
+                                    }
+                                }
+
+                                if (currentSkill.getTarget().equals("single-target")) {
+                                    if (choiceList.length > 2) {
+                                        target = capitalize(choiceList[2]);
+                                    } else {
+                                        System.out.print("Select target: ");
+                                        target = capitalize(input.nextLine());
+                                    }
+
+                                    for (Enemy enemy : enemiesList) {
+                                        if (enemy.getName().equals(target)) {
+                                            currentEnemy = enemy;
+                                        }
+                                    }
+
+                                    int numHits;
+                                    if (currentSkill.getMinHits() != currentSkill.getMaxHits()) {
+                                        numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
+                                    } else {
+                                        numHits = 1;
+                                    }
+
+                                    for (int j=0; j<numHits; j++) {
+                                        useSkill(player, currentEnemy, currentSkill);
+                                    }
+
+                                } else if (currentSkill.getTarget().equals("all")) {
+                                    int numHits;
+                                    for (Enemy enemy : enemiesList) {
+                                        if (currentSkill.getMinHits() != currentSkill.getMaxHits()) {
+                                            numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
+                                        } else {
+                                            numHits = 1;
+                                        }
+
+                                        for (int j=0; j<numHits; j++) {
+                                            useSkill(player, enemy, currentSkill);
+                                        }
+                                    }
+
+                                } else if (currentSkill.getTarget().equals("random-target")) {
+                                    int numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
+                                    for (int j=0; j<numHits; j++) {
+                                        currentEnemy = enemiesList.get(random.nextInt(enemiesList.size()));
+                                        useSkill(player, currentEnemy, currentSkill);
+                                    }
+                                }
+
+                            } else if (currentItem.getType().equals("buff")) {
+                                currentSkill = skillData.getSkill(currentItem.getSkillName());
+
+                                if (player.checkForSkill("Item_boost")) {
+                                    switch (currentSkill.getName()) {
+                                        case "Tarukaja":
+                                            currentSkill = skillData.getSkill("Charge");
+                                            break;
+                                        
+                                        case "Makakaja":
+                                            currentSkill = skillData.getSkill("Concentrate");
+                                            break;
+                                        
+                                        case "Rakukaja":
+                                            currentSkill = skillData.getSkill("Fortify");
+                                            break;
+                                    }
+                                }
+                                useSkill(player, null, currentSkill);
+
+                            } else if (currentItem.getType().equals("debuff")) {
+                                currentSkill = skillData.getSkill(currentItem.getSkillName());
+
+                                if (player.checkForSkill("Item_boost")) {
+                                    switch (currentSkill.getName()) {
+                                        case "Tarunda":
+                                            currentSkill = skillData.getSkill("War_cry");
+                                            break;
+                                        
+                                        case "Rakunda":
+                                            currentSkill = skillData.getSkill("Acid_breath");
+                                            break;
+                                    }
+                                }
+
+                                for (Enemy enemy : enemiesList) {
+                                    currentEnemy = enemy;
+                                    useSkill(player, currentEnemy, currentSkill);
+                                }
+                                    
+                            } else if (currentItem.getType().equals("shield")) {
+                                if (!player.checkForSkill("Item_boost")) {
+                                    player.addTempAffinity(currentItem.getSubType(), currentItem.getDuration());
+                                } else {
+                                    player.upgradedAddTempAffinity(currentItem.getSubType(), currentItem.getDuration());
+                                }
+
+                            } else if (currentItem.getType().equals("recovery")) {
+                                if (currentItem.getSubType().equals("hp")) {
+                                    double amount = currentItem.getEffectValue() / 100 * player.getMaxHp();
+                                    if (player.checkForSkill("Item_boost")) {
+                                        amount *= 1.5;
+                                    }
+                                    player.increaseHP(amount);
+
+                                } else if (currentItem.getSubType().equals("mp")) {
+                                    double amount = currentItem.getEffectValue() / 100 * player.getMaxMp();
+                                    if (player.checkForSkill("Item_boost")) {
+                                        amount *= 1.5;
+                                    }
+                                    player.increaseMP(amount);
+                                }
+                            }
                             break;
 
                         case "defend":
@@ -182,13 +375,21 @@ public class Combat {
                     }
 
                     System.out.println("\n------ " + currentEnemy.getName() + "'s turn ------");
-                    currentEnemy.clearAilment();
+                    
                     currentEnemy.clearGuard();
                     currentEnemy.healOverTime();
+                    currentEnemy.clearAilment();
 
-                    int enemyChoiceIndex = random.nextInt(currentEnemy.getSkills().size());
-                    String enemyChoice = currentEnemy.getSkills().get(enemyChoiceIndex);
-                    currentSkill = new Skill(enemyChoice);
+                    if (currentEnemy.hasAilment() != null) {
+                        System.out.println(currentEnemy.getName() + " is " + currentEnemy.hasAilment() + "!");
+                        continue;
+                    }
+
+                    do {
+                        int enemyChoiceIndex = random.nextInt(currentEnemy.getSkills().size());
+                        String enemyChoice = currentEnemy.getSkills().get(enemyChoiceIndex);
+                        currentSkill = skillData.getSkill(enemyChoice);
+                    } while (!currentSkill.getType().equals("passive"));
 
                     if (currentSkill.getTarget().equals("self")) {
                         useSkill(currentEnemy, null, currentSkill);
@@ -208,23 +409,33 @@ public class Combat {
             }
         }
 
-        return finishBattle(player, enemiesList);
-    }
-
-    public static boolean finishBattle(Player player, ArrayList<Enemy> enemiesList) {
         if (allEnemiesDefeated == true) {
+            String resultString = "Victory! " + player.getName() + " got $";
+            int moneyGained = 0;
+            ArrayList<String> itemsGained = new ArrayList<>();
+
             for (Enemy enemy : enemiesList) {
-                player.increaseMoney(enemy.getMoney());
-                if (enemy.getDrops().size() == 0) {
-                    continue;
-                }
+                moneyGained += enemy.getMoney();
                 
                 int itemChance = random.nextInt(100);
-                if (itemChance < 50) {
-                    int itemNumber = random.nextInt(enemy.getDrops().size());
-                    player.addItem(enemy.getDrops().get(itemNumber));
+                if (itemChance < 75 & !enemy.getCommonDrop().equals("null")) {
+                    itemsGained.add(enemy.getCommonDrop());
+                }
+
+                itemChance = random.nextInt(100);
+                if (itemChance < 15 & !enemy.getRareDrop().equals("null")) {
+                    itemsGained.add(enemy.getRareDrop());
                 }
             }
+
+            System.out.println(resultString + moneyGained);
+            player.increaseMoney(moneyGained);
+
+            for (String item : itemsGained) {
+                System.out.println(item + " x1");
+                player.addItem(item);
+            }
+
             return true;
 
         } else {
@@ -256,12 +467,12 @@ public class Combat {
                 attacker.increaseHP(amount);
             }
 
-        } else if (skill.getType().equals("buff")) {
+        } else if (skill.getType().equals("buff") | skill.getType().equals("debuff")) {
             if (skill.getSubType().equals("clear")) {
                 if (receiver == null) { // dekunda
-                    attacker.clearStatBoosts();
+                    attacker.clearStatDebuffs();
                 } else { // dekaja
-                    receiver.clearStatBoosts();
+                    receiver.clearStatBuffs();
                 }
 
             } else if (receiver == null) { // buffs
@@ -284,6 +495,10 @@ public class Combat {
         }
         
         double amplifier = 1;
+        dazeChance = 0;
+        freezeChance = 0;
+        shockChance = 0;
+
         if (skill.getType().equals("strength")) {
             amplifier = attacker.getStrength() / receiver.getVitality();
             if (amplifier > 2) {
@@ -293,20 +508,26 @@ public class Combat {
             }
 
             double critChance = skill.getCritChance();
-            if (attacker.getSkills().contains("Crit_amp")) {
+            if (attacker.checkForSkill("Crit_amp")) {
                 critChance *= 1.4;
-            } else if (attacker.getSkills().contains("Crit_boost")) {
+            } else if (attacker.checkForSkill("Crit_boost")) {
                 critChance *= 1.2;
             }
 
             int critRoll = random.nextInt(100);
             if (critRoll < critChance) {
                 System.out.println("CRITICAL!");
-                if (attacker.getSkills().contains("Apt_pupil")) {
+                if (attacker.checkForSkill("Apt_pupil")) {
                     amplifier += 1.5;
                 } else {
                     amplifier += 1;
                 }
+            }
+
+            amplifier += attacker.getStatBooster("phys_attack") - 1;
+
+            if (skill.getSubType().equals("phys") & attacker.checkForSkill("Daze_boost")) {
+                dazeChance = 10;
             }
 
         } else if (skill.getType().equals("magic")) {
@@ -317,30 +538,76 @@ public class Combat {
                 amplifier = .5;
             }
 
-            if (attacker.getSkills().contains("Magic_mastery")) {
+            if (attacker.checkForSkill("Magic_mastery")) {
                 amplifier += .5;
+            }
+
+            amplifier += attacker.getStatBooster("magic_attack") - 1;
+
+            if (skill.getSubType().equals("ice") & attacker.checkForSkill("Freeze_boost")) {
+                freezeChance = 10;
+                if (attacker.checkForSkill("Ice_amp")) {
+                    freezeChance += 10;
+                }
+            } else if (skill.getSubType().equals("elec") & attacker.checkForSkill("Shock_boost")) {
+                shockChance = 10;
+                if (attacker.checkForSkill("Elec_amp")) {
+                    freezeChance += 10;
+                }
             }
         }
 
-        if (attacker.getSkills().contains(capitalize(skill.getSubType()) + "_amp")) {
+        if (attacker.checkForSkill(capitalize(skill.getSubType()) + "_amp")) {
             amplifier += .4;
-        } else if (attacker.getSkills().contains(capitalize(skill.getSubType()) + "_boost")) {
+        } else if (attacker.checkForSkill(capitalize(skill.getSubType()) + "_boost")) {
             amplifier += .2;
         }
 
+        if (attacker.checkForSkill("Ailment_boost")) {
+            dazeChance *= 1.5;
+            freezeChance *= 1.5;
+            shockChance *= 1.5;
+        }
+
+        amplifier -= receiver.getStatBooster("defense") - 1;
+
         double damage = basePower * amplifier;
-        String affinity = receiver.checkResistance(skill.getSubType());
+        String element = skill.getSubType();
+        String affinity;
+
+        if (element.equals("non-elemental")) {
+            affinity = "neutral";
+        } else {
+            String[] affinitySet = receiver.checkResistance(element).split(" ");
+            affinity = affinitySet[0];
+        }
+
+        if (receiver.isGuarding()) {
+            damage *= 0.5;
+            if (affinity.equals("weak")) {
+                affinity = "neutral";
+            }
+        }
+
         switch (affinity) {
             case "weak":
                 damage *= 1.5;
                 receiver.increaseHP(-damage);
                 System.out.println("WEAK! " + attacker.getName() + " hits for " + (int) damage + " damage.");
+
+                dazeChance *= 1.5;
+                freezeChance *= 1.5;
+                shockChance *= 1.5;
                 break;
         
             case "resist":
                 damage *= 0.5;
                 receiver.increaseHP(-damage);
                 System.out.println("RESIST. " + attacker.getName() + " hits for " + (int) damage + " damage.");
+
+                dazeChance *= 0.5;
+                freezeChance *= 0.5;
+                shockChance *= 0.5;
                 break;
 
             case "null":
@@ -387,6 +654,15 @@ public class Combat {
                 receiver.increaseHP(-damage);
                 System.out.println(attacker.getName() + " hits for " + (int) damage + " damage.");
                 break;
+        }
+
+        int ailmentChance = random.nextInt(100);
+        if (ailmentChance < dazeChance) {
+            receiver.inflictAilment("dazed");
+        } else if (ailmentChance < freezeChance) {
+            receiver.inflictAilment("freeze");
+        } else if (ailmentChance < shockChance) {
+            receiver.inflictAilment("shock");
         }
     }
 
