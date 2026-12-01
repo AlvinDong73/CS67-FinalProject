@@ -40,6 +40,7 @@ public class Main extends Game {
         viewport = new ExtendViewport(1280, 720, camera);
         preferences = Gdx.app.getPreferences("config");
         run = Optional.empty();
+        sectors = new ArrayList<>();
         setScreen(new LoadingScreen(this));
     }
 

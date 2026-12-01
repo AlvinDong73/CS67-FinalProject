@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -63,20 +64,20 @@ public class Sector {
         }
     }
 
-    public ArrayList<String> getBoss() {
+    public ArrayList<String> getBossEncounter() {
         return boss;
     }
 
-    public ArrayList<ArrayList<String>> getElites() {
-        return elites;
+    public ArrayList<String> getEliteEncounter() {
+        return elites.get(MathUtils.random(elites.size()));
     }
 
-    public ArrayList<ArrayList<String>> getFirstHalf() {
-        return firstHalf;
-    }
-
-    public ArrayList<ArrayList<String>> getLastHalf() {
-        return lastHalf;
+    public ArrayList<String> getNormalEncounter(int room) {
+        if (room < rooms / 2) {
+            return firstHalf.get(MathUtils.random(firstHalf.size()));
+        } else {
+            return lastHalf.get(MathUtils.random(lastHalf.size()));
+        }
     }
 
     public String getName() {
@@ -91,6 +92,5 @@ public class Sector {
         Sector s = new Sector("Antlia");
 
         System.out.println(s.getRooms());
-        System.out.println(s.getFirstHalf());
     }
 }

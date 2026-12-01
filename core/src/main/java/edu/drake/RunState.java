@@ -22,20 +22,18 @@ public class RunState implements Serializable {
     private RoomData current;
     private boolean seenRandomShop;
 
-    private final int ROOMS_PER_LEVEL = 10;
-
     public void setSeenRandomShop(boolean seenRandomShop) {
         this.seenRandomShop = seenRandomShop;
     }
 
-    public RunState(String name) {
+    public RunState(String name, Main game) {
         player = new Player(name);
         seenRandomShop = false;
         current = new CombatData();
-        setRooms();
+        setRooms(game);
     }
 
-    public RoomData generateRoom(ExtraRewardType rewardType) {
+    public RoomData generateRoom(Main game, ExtraRewardType rewardType) {
         // player.getRoom checks which floor the player was coming from
 
         // Player initially starts on floor 0 (or 10 if coming from a previous Boss)
@@ -44,7 +42,7 @@ public class RunState implements Serializable {
 
         // If you went from room 8 to room 9, the game needs to generate
         // room 10 as a boss room
-        if (player.getRoom() == ROOMS_PER_LEVEL - 2) {
+        if (player.getRoom() == player.getRoomsPerLevel(game) - 2) {
             return new BossData();
         }
         if (MathUtils.random() < 0.05 && !seenRandomShop && player.getRoom() > 2) {
@@ -54,8 +52,8 @@ public class RunState implements Serializable {
         return generateCombatRoom(rewardType, false);
     }
 
-    public RoomData generateRoom(ExtraRewardType rewardType, boolean noElites) {
-        if (player.getRoom() == ROOMS_PER_LEVEL - 2) {
+    public RoomData generateRoom(Main game, ExtraRewardType rewardType, boolean noElites) {
+        if (player.getRoom() == player.getRoomsPerLevel(game) - 2) {
             return new BossData();
         }
         if (MathUtils.random() < 0.1 && !seenRandomShop && player.getRoom() > 2) {
@@ -73,8 +71,7 @@ public class RunState implements Serializable {
         }
     }
 
-    public void setRooms() {
-        System.out.println(player.getRoom());
+    public void setRooms(Main game) {
         List<ExtraRewardType> choices = new ArrayList<>(Arrays.asList(ExtraRewardType.MONEY,
                 ExtraRewardType.SKILL,
                 ExtraRewardType.STAT));
@@ -82,19 +79,19 @@ public class RunState implements Serializable {
         ExtraRewardType r1 = choices.remove(MathUtils.random(2));
         ExtraRewardType r2 = choices.remove(MathUtils.random(1));
 
-        if (player.getRoom() == ROOMS_PER_LEVEL - 2) {
-            left = generateRoom(r1);
+        if (player.getRoom() == player.getRoomsPerLevel(game) - 2) {
+            left = generateRoom(game, r1);
             right = null;
-        } else if (player.getRoom() == ROOMS_PER_LEVEL - 3) {
+        } else if (player.getRoom() == player.getRoomsPerLevel(game) - 3) {
             left = new ShopData();
             seenRandomShop = true;
-            right = generateRoom(r1);
+            right = generateRoom(game, r1);
         } else {
-            left = generateRoom(r1);
+            left = generateRoom(game, r1);
             if (left.getType() == RoomType.ELITE) {
-                right = generateRoom(r2, true);
+                right = generateRoom(game, r2, true);
             } else {
-                right = generateRoom(r2);
+                right = generateRoom(game, r2);
             }
         }
     }

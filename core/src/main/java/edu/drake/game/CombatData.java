@@ -1,8 +1,13 @@
 package edu.drake.game;
 
+import java.util.ArrayList;
+
+import edu.drake.Main;
+
 public class CombatData extends RoomData {
     protected ExtraRewardType rewardType;
     protected boolean completed;
+    protected ArrayList<String> enemies;
 
     public CombatData() {
         type = RoomType.COMBAT;
@@ -17,6 +22,10 @@ public class CombatData extends RoomData {
 
     public void setCompleted(boolean completed) {
         this.completed = completed;
+    }
+
+    public void populateEnemies(int floor, Main game) {
+        enemies = game.getSectors().get(floor - 1).getNormalEncounter(floor);
     }
 
     public enum ExtraRewardType {

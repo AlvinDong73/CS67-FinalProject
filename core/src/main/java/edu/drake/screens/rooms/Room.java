@@ -30,7 +30,7 @@ public abstract class Room extends UIScreen {
         game.save();
         Player p = game.getRun().getPlayer();
         this.player = game.getRun().getPlayer();
-        if (p.getRoom() >= 10) {
+        if (p.getRoom() >= p.getRoomsPerLevel(game)) {
             p.nextLevel();
             game.getRun().setSeenRandomShop(false);
         } else {
@@ -116,7 +116,7 @@ public abstract class Room extends UIScreen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 state.setCurrent(state.getLeft());
-                state.setRooms();
+                state.setRooms(game);
                 if (state.getCurrent().getType() != RoomType.SHOP) {
                     game.setScreen(new Combat(game));
                 } else {
@@ -138,7 +138,7 @@ public abstract class Room extends UIScreen {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     game.getRun().setCurrent(state.getRight());
-                    state.setRooms();
+                    state.setRooms(game);
                     if (state.getCurrent().getType() != RoomType.SHOP) {
                         game.setScreen(new Combat(game));
                     } else {
@@ -263,8 +263,8 @@ public abstract class Room extends UIScreen {
         Table hud = new Table(uiSkin);
         hud.setBackground("base");
         Label name = new Label(player.getName(), uiSkin);
-        Label progress1 = new Label("Room " + player.getRoom() +"/10", uiSkin);
-        Label progress2 = new Label("Level " + player.getLevel() +"/5", uiSkin);
+        Label progress1 = new Label("Room " + player.getRoom() + "/" + player.getRoomsPerLevel(game), uiSkin);
+        Label progress2 = new Label("Level " + player.getLevel() + "/5 (" + player.getLevelName(game) + ")", uiSkin);
         hud.row();
         hud.add(name).pad(5).left();
         hud.add(progress1).pad(5).left();

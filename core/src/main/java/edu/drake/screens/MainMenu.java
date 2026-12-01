@@ -32,7 +32,7 @@ public class MainMenu extends UIScreen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 // TODO: Transition into new run
-                RunState state = new RunState(game.getPreferences().getString("name", "The Nameless"));
+                RunState state = new RunState(game.getPreferences().getString("name", "The Nameless"), game);
                 game.setRun(state);
                 game.setScreen(new Combat(game));
             }
