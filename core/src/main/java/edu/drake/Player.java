@@ -344,4 +344,21 @@ public class Player extends Entity {
         room = 1;
         level++;
     }
+
+    public String getLevelName() {
+        switch (level) {
+            case 1:
+                return "Antlia";
+            case 2:
+                return "Bootes";
+            case 3:
+                return "Carina";
+            case 4:
+                return "Delphinus";
+            case 5:
+                return "Eridanus";
+            default:
+                return "ERROR";
+        }
+    }
 }
