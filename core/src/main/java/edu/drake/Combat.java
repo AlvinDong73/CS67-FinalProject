@@ -14,7 +14,6 @@ public class Combat {
     private static boolean allEnemiesDefeated;
     private static Scanner input;
     private static Random random = new Random();
-    private static int dazeChance, freezeChance, shockChance;
 
     public static boolean startCombat(Player player, ArrayList<Enemy> enemiesList, SkillDatabase skillData) {
         allEnemiesDefeated = false;
@@ -45,7 +44,7 @@ public class Combat {
                     player.clearTempResistances();
                     player.clearAilment();
 
-                    if (player.hasAilment() != null) {
+                    if (!player.hasAilment().equals("null")) {
                         System.out.println(player.getName() + " is " + player.hasAilment() + "!");
                         continue;
                     }
@@ -159,10 +158,18 @@ public class Combat {
                             }
 
                             if (currentSkill.getType().equals("strength")) {
-                                double hpPercent = currentSkill.getCost() / 100;
-                                player.increaseHP(-(player.getMaxHp() * hpPercent));
+                                double hpCost = currentSkill.getCost() / 100 * player.getMaxHp();
+                                if (player.checkForSkill("Apt_pupil")) {
+                                    hpCost *= 0.75;
+                                }
+                                player.increaseHP(-hpCost);
+
                             } else {
-                                player.increaseMP(-currentSkill.getCost());
+                                double mpCost = currentSkill.getCost();
+                                if (player.checkForSkill("Magic_mastery")) {
+                                    mpCost *= 0.75;
+                                }
+                                player.increaseMP(-mpCost);
                             }
                             break;
 
@@ -173,7 +180,7 @@ public class Combat {
                             if (currentItem.getType().equals("attack")) {
                                 currentSkill = skillData.getSkill(currentItem.getSkillName());
 
-                                if (player.checkForSkill("Item_boost")) {
+                                if (player.checkForSkill("Item_amp")) {
                                     switch (currentSkill.getName()) {
                                         case "Rampage":
                                             currentSkill = skillData.getSkill("Blight");
@@ -287,7 +294,7 @@ public class Combat {
                             } else if (currentItem.getType().equals("buff")) {
                                 currentSkill = skillData.getSkill(currentItem.getSkillName());
 
-                                if (player.checkForSkill("Item_boost")) {
+                                if (player.checkForSkill("Item_amp")) {
                                     switch (currentSkill.getName()) {
                                         case "Tarukaja":
                                             currentSkill = skillData.getSkill("Charge");
@@ -307,7 +314,7 @@ public class Combat {
                             } else if (currentItem.getType().equals("debuff")) {
                                 currentSkill = skillData.getSkill(currentItem.getSkillName());
 
-                                if (player.checkForSkill("Item_boost")) {
+                                if (player.checkForSkill("Item_amp")) {
                                     switch (currentSkill.getName()) {
                                         case "Tarunda":
                                             currentSkill = skillData.getSkill("War_cry");
@@ -325,7 +332,7 @@ public class Combat {
                                 }
                                     
                             } else if (currentItem.getType().equals("shield")) {
-                                if (!player.checkForSkill("Item_boost")) {
+                                if (!player.checkForSkill("Item_amp")) {
                                     player.addTempAffinity(currentItem.getSubType(), currentItem.getDuration());
                                 } else {
                                     player.upgradedAddTempAffinity(currentItem.getSubType(), currentItem.getDuration());
@@ -334,14 +341,14 @@ public class Combat {
                             } else if (currentItem.getType().equals("recovery")) {
                                 if (currentItem.getSubType().equals("hp")) {
                                     double amount = currentItem.getEffectValue() / 100 * player.getMaxHp();
-                                    if (player.checkForSkill("Item_boost")) {
+                                    if (player.checkForSkill("Item_amp")) {
                                         amount *= 1.5;
                                     }
                                     player.increaseHP(amount);
 
                                 } else if (currentItem.getSubType().equals("mp")) {
                                     double amount = currentItem.getEffectValue() / 100 * player.getMaxMp();
-                                    if (player.checkForSkill("Item_boost")) {
+                                    if (player.checkForSkill("Item_amp")) {
                                         amount *= 1.5;
                                     }
                                     player.increaseMP(amount);
@@ -377,8 +384,9 @@ public class Combat {
                     currentEnemy.clearGuard();
                     currentEnemy.healOverTime();
                     currentEnemy.clearAilment();
+                    currentEnemy.clearTempResistances();
 
-                    if (currentEnemy.hasAilment() != null) {
+                    if (!currentEnemy.hasAilment().equals("null")) {
                         System.out.println(currentEnemy.getName() + " is " + currentEnemy.hasAilment() + "!");
                         continue;
                     }
@@ -402,6 +410,10 @@ public class Combat {
                                 combatant.clearStatBuffs();
                                 combatant.clearStatDebuffs();
                             }
+
+                        } else if (currentSkill.getSubType().equals("shield")) {
+                            String[] skillEffect = currentSkill.getEffect().split(" ");
+                            currentEnemy.addTempAffinity(skillEffect[1], Integer.valueOf(skillEffect[3]));
 
                         } else {
                             for (Enemy enemy : enemiesList) {
@@ -434,14 +446,32 @@ public class Combat {
                 moneyGained += enemy.getMoney();
                 
                 int itemChance = random.nextInt(100);
-                if (itemChance < 75 & !enemy.getCommonDrop().equals("null")) {
-                    itemsGained.add(enemy.getCommonDrop());
+                if (player.checkForSkill("Item_boost")) {
+                    if (itemChance < 95 & !enemy.getCommonDrop().equals("null")) {
+                        itemsGained.add(enemy.getCommonDrop());
+                    }
+                } else {
+                    if (itemChance < 75 & !enemy.getCommonDrop().equals("null")) {
+                        itemsGained.add(enemy.getCommonDrop());
+                    }
                 }
 
                 itemChance = random.nextInt(100);
-                if (itemChance < 15 & !enemy.getRareDrop().equals("null")) {
-                    itemsGained.add(enemy.getRareDrop());
+                if (player.checkForSkill("Item_boost")) {
+                    if (itemChance < 30 & !enemy.getRareDrop().equals("null")) {
+                        itemsGained.add(enemy.getRareDrop());
+                    }
+                } else {
+                    if (itemChance < 15 & !enemy.getRareDrop().equals("null")) {
+                        itemsGained.add(enemy.getRareDrop());
+                    }
                 }
+            }
+
+            if (player.checkForSkill("Money_amp")) {
+                moneyGained *= 2;
+            } else if (player.checkForSkill("Money_boost")) {
+                moneyGained *= 1.5;
             }
 
             System.out.println(resultString + moneyGained);
@@ -505,15 +535,17 @@ public class Combat {
     public static void calculateDamage(Entity attacker, Entity receiver, Skill skill) {
         int basePower = Integer.valueOf(skill.getEffect().split(" ")[0]);
         if (skill.getAddEffectCondition() != null) {
-            if (receiver.hasAilment(skill.getAddEffectCondition())) {
+            if (skill.getAddEffectCondition().equals("ailment") & !receiver.hasAilment().equals("null")) {
+                basePower += Integer.valueOf(skill.getAddEffect());
+            } else if (receiver.hasAilment(skill.getAddEffectCondition())) {
                 basePower += Integer.valueOf(skill.getAddEffect());
             }
         }
         
         double amplifier = 1;
-        dazeChance = 0;
-        freezeChance = 0;
-        shockChance = 0;
+        int dazeChance = 0;
+        int freezeChance = 0;
+        int shockChance = 0;
 
         if (skill.getType().equals("strength")) {
             amplifier = attacker.getStrength() / receiver.getVitality();
@@ -593,6 +625,10 @@ public class Combat {
 
         if (element.equals("non-elemental")) {
             affinity = "neutral";
+            if (attacker.checkForSkill("Almighty_boost")) {
+                amplifier += .2;
+            }
+
         } else {
             String[] affinitySet = receiver.checkResistance(element).split(" ");
             affinity = affinitySet[0];

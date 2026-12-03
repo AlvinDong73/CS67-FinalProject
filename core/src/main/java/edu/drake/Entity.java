@@ -138,7 +138,7 @@ public abstract class Entity implements Serializable {
                 return ailmentToCheck;
             }
         }
-        return null;
+        return "null";
     }
 
     public void inflictAilment(String ailment) {
@@ -154,6 +154,69 @@ public abstract class Entity implements Serializable {
             this.status_effects.replace("frozen", this.status_effects.get("frozen") - 1);
         } else if (hasAilment("shocked")) {
             this.status_effects.replace("shocked", this.status_effects.get("shocked") - 1);
+        }
+    }
+
+    public void setAffinity(String element, String resistance) {
+        this.affinities.replace(element, resistance);
+    }
+
+    public void addTempAffinity(String element, int duration) {
+        String[] resistance;
+
+        if (duration == 1) {
+            ArrayList<String> elements = new ArrayList<>();
+
+            if (element.equals("strength")) {
+                elements.add("phys");
+                elements.add("pierce");
+            } else if (element.equals("magic")) {
+                elements.add("fire");
+                elements.add("ice");
+                elements.add("elec");
+                elements.add("wind");
+                elements.add("light");
+                elements.add("dark");
+            }
+
+            for (String currentElement : elements) {
+                resistance = checkResistance(currentElement).split(" ");
+                setAffinity(currentElement, "repel " + duration + " " + resistance[0]);
+            }
+
+        } else {
+            resistance = checkResistance(element).split(" ");
+            switch (resistance[0]) {
+                case "neutral":
+                    setAffinity(element, "resist " + duration + " " + resistance[0]);                
+                    break;
+        
+                case "resist":
+                    setAffinity(element, "null " + duration + " " + resistance[0]);
+                    break;
+
+                case "null":
+                    setAffinity(element, "drain " + duration + " " + resistance[0]);
+                    break;
+
+                case "drain":
+                    setAffinity(element, "repel " + duration + " " + resistance[0]);
+                    break;
+            }
+        }
+    }
+
+    public void clearTempResistances() {
+        for (String element : elements) {
+            String[] resistance = checkResistance(element).split(" ");
+            if (resistance.length > 1) {
+                int newDuration = Integer.valueOf(resistance[1]) - 1;
+                if (newDuration == 0) {
+                    setAffinity(element, resistance[2]);
+                } else {
+                    setAffinity(element, resistance[0] + " " + newDuration + " " + resistance[2]);
+                }
+            }
         }
     }
 
