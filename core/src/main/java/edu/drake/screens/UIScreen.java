@@ -9,6 +9,10 @@ public abstract class UIScreen extends BaseScreen {
     protected Skin uiSkin;
     protected Table uiRoot;
 
+    public Skin getUiSkin() {
+        return uiSkin;
+    }
+
     public UIScreen(Main game) {
         super(game);
         uiSkin = game.getManager().get("sprites/ui.json", Skin.class);

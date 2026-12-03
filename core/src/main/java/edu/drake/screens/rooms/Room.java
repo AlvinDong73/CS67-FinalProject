@@ -6,6 +6,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -23,6 +24,11 @@ public abstract class Room extends UIScreen {
     protected RoomState state;
     protected Player player;
     protected boolean isPaused;
+    protected boolean isViewingStats;
+    protected boolean isViewingSettings;
+    protected Stack uiStack;
+    protected Table mainTable;
+    private Label moneyLabel;
 
     public Room(Main game) {
         state = RoomState.ACTIVE;
@@ -36,6 +42,7 @@ public abstract class Room extends UIScreen {
         } else {
             p.incrementRoom();
         }
+        moneyLabel = null;
         super(game);
     }
 
@@ -66,7 +73,6 @@ public abstract class Room extends UIScreen {
 
     public enum RoomState {
         SELECTING_NEXT_ROOM,
-        VIEWING_DETAILS,
         ACTIVE,
     }
 
@@ -84,19 +90,16 @@ public abstract class Room extends UIScreen {
 
     public void switchState(RoomState state) {
         this.state = state;
-        uiRoot.clear();
-        uiRoot.row();
-        uiRoot.add(buildHUD()).expandX().fillX();
-        uiRoot.row();
+        mainTable.clear();
+        mainTable.row();
+        mainTable.add(buildHUD()).expandX().fillX();
+        mainTable.row();
         switch (state) {
             case SELECTING_NEXT_ROOM:
-                uiRoot.add(buildRoomSelectUI()).expand();
-                break;
-            case VIEWING_DETAILS:
-                uiRoot.add(buildPlayerDetailsUI()).expand();
+                mainTable.add(buildRoomSelectUI()).expand();
                 break;
             case ACTIVE:
-                uiRoot.add(buildCurrentRoomUI()).expand();
+                mainTable.add(buildCurrentRoomUI()).expand();
                 break;
             default:
                 break;
@@ -118,9 +121,9 @@ public abstract class Room extends UIScreen {
                 state.setCurrent(state.getLeft());
                 state.setRooms(game);
                 if (state.getCurrent().getType() != RoomType.SHOP) {
-                    game.setScreen(new Combat(game));
+                    game.setScreen(new CombatRoom(game));
                 } else {
-                    // TODO: Shop screen
+                    game.setScreen(new ShopRoom(game));
                 }
             }
         });
@@ -140,9 +143,9 @@ public abstract class Room extends UIScreen {
                     game.getRun().setCurrent(state.getRight());
                     state.setRooms(game);
                     if (state.getCurrent().getType() != RoomType.SHOP) {
-                        game.setScreen(new Combat(game));
+                        game.setScreen(new CombatRoom(game));
                     } else {
-                        // TODO: Shop screen
+                        game.setScreen(new ShopRoom(game));
                     }
                 }
             });
@@ -266,15 +269,27 @@ public abstract class Room extends UIScreen {
         Label progress1 = new Label("Room " + player.getRoom() + "/" + player.getRoomsPerLevel(game), uiSkin);
         Label progress2 = new Label("Sector " + player.getLevel() + "/5 (" + player.getLevelName(game) + ")", uiSkin);
         hud.row();
-        hud.add(name).pad(5).left();
+        hud.add(name).pad(5).padRight(30).left();
         hud.add(progress1).pad(5).left();
-        hud.add(progress2).pad(5).left().expand();
+        hud.add(progress2).pad(5).padRight(30).left();
+        hud.add(moneyLabel).pad(5).left().expand();
         return hud;
     }
 
     @Override
     public void initUI(Table root) {
-        root.debug();
+        uiStack = new Stack();
+        mainTable = new Table(uiSkin);
+        moneyLabel = new Label(String.valueOf("$"+player.getMoney()), uiSkin);
         switchState(state);
+        uiStack.add(mainTable);
+        uiRoot.setBackground(uiSkin.getDrawable("f"+player.getLevel()));
+        uiRoot.add(uiStack).expand().fill().center();
+    }
+
+    @Override
+    public void render(float delta) {
+        moneyLabel.setText("$"+String.valueOf(player.getMoney()));
+        super.render(delta);
     }
 }

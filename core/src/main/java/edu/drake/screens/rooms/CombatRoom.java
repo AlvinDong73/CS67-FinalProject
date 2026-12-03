@@ -9,8 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 
 import edu.drake.Main;
 
-public class Combat extends Room {
-    public Combat(Main game) {
+public class CombatRoom extends Room {
+    public CombatRoom(Main game) {
         super(game);
     }
 
@@ -35,7 +35,6 @@ public class Combat extends Room {
                 switchState(RoomState.SELECTING_NEXT_ROOM);
             }
         });
-
         screenRoot.row();
         screenRoot.add(lose)
             .pad(10)
@@ -44,7 +43,6 @@ public class Combat extends Room {
         screenRoot.add(win)
             .pad(10)
             .minWidth(300);
-
         return screenRoot;
     }
 }

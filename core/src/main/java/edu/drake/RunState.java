@@ -29,7 +29,7 @@ public class RunState implements Serializable {
     public RunState(String name, Main game) {
         player = new Player(name);
         seenRandomShop = false;
-        current = new CombatData();
+        current = new CombatData(ExtraRewardType.SKILL);
         setRooms(game);
     }
 
