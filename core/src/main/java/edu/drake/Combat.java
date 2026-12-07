@@ -7,6 +7,7 @@ import java.util.Random;
 
 public class Combat {
     private static ArrayList<Entity> turnOrder;
+    private static ArrayList<Enemy> aliveEnemies;
     private static String target;
     private static Entity currentEnemy;
     private static Skill currentSkill;
@@ -17,10 +18,11 @@ public class Combat {
 
     public static boolean startCombat(Player player, ArrayList<Enemy> enemiesList, SkillDatabase skillData) {
         allEnemiesDefeated = false;
+        aliveEnemies = enemiesList;
         input = new Scanner(System.in);
         turnOrder = new ArrayList<Entity>();
         turnOrder.add(player);
-        for (Enemy enemy : enemiesList) {
+        for (Enemy enemy : aliveEnemies) {
             turnOrder.add(enemy);
         }
         turnOrder.sort((a, b) -> Double.compare(b.getAgility(), a.getAgility()));
@@ -88,7 +90,7 @@ public class Combat {
                                 target = capitalize(input.nextLine());
                             }
 
-                            for (Enemy enemy : enemiesList) {
+                            for (Enemy enemy : aliveEnemies) {
                                 if (enemy.getName().equals(target)) {
                                     currentEnemy = enemy;
                                 }
@@ -109,7 +111,7 @@ public class Combat {
                                     target = capitalize(input.nextLine());
                                 }
 
-                                for (Enemy enemy : enemiesList) {
+                                for (Enemy enemy : aliveEnemies) {
                                     if (enemy.getName().equals(target)) {
                                         currentEnemy = enemy;
                                     }
@@ -128,7 +130,7 @@ public class Combat {
 
                             } else if (currentSkill.getTarget().equals("all")) {
                                 int numHits;
-                                for (Enemy enemy : enemiesList) {
+                                for (Enemy enemy : aliveEnemies) {
                                     if (currentSkill.getMinHits() != currentSkill.getMaxHits()) {
                                         numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
                                     } else {
@@ -143,7 +145,7 @@ public class Combat {
                             } else if (currentSkill.getTarget().equals("random-target")) {
                                 int numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
                                 for (int j=0; j<numHits; j++) {
-                                    currentEnemy = enemiesList.get(random.nextInt(enemiesList.size()));
+                                    currentEnemy = aliveEnemies.get(random.nextInt(aliveEnemies.size()));
                                     useSkill(player, currentEnemy, currentSkill);
                                 }
 
@@ -223,19 +225,19 @@ public class Combat {
                                             break;
 
                                         case "Hama":
-                                            currentSkill = skillData.getSkill("Mahama");
-                                            break;
-
-                                        case "Mahama":
                                             currentSkill = skillData.getSkill("Hamaon");
                                             break;
 
+                                        case "Mahama":
+                                            currentSkill = skillData.getSkill("Mahamaon");
+                                            break;
+
                                         case "Mudo":
-                                            currentSkill = skillData.getSkill("Mamudo");
+                                            currentSkill = skillData.getSkill("Mudoon");
                                             break;
 
                                         case "Mamudo":
-                                            currentSkill = skillData.getSkill("Mudoon");
+                                            currentSkill = skillData.getSkill("Mamudoon");
                                             break;
 
                                         case "Megido":
@@ -252,7 +254,7 @@ public class Combat {
                                         target = capitalize(input.nextLine());
                                     }
 
-                                    for (Enemy enemy : enemiesList) {
+                                    for (Enemy enemy : aliveEnemies) {
                                         if (enemy.getName().equals(target)) {
                                             currentEnemy = enemy;
                                         }
@@ -271,7 +273,7 @@ public class Combat {
 
                                 } else if (currentSkill.getTarget().equals("all")) {
                                     int numHits;
-                                    for (Enemy enemy : enemiesList) {
+                                    for (Enemy enemy : aliveEnemies) {
                                         if (currentSkill.getMinHits() != currentSkill.getMaxHits()) {
                                             numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
                                         } else {
@@ -286,7 +288,7 @@ public class Combat {
                                 } else if (currentSkill.getTarget().equals("random-target")) {
                                     int numHits = random.nextInt(currentSkill.getMinHits(), currentSkill.getMaxHits());
                                     for (int j=0; j<numHits; j++) {
-                                        currentEnemy = enemiesList.get(random.nextInt(enemiesList.size()));
+                                        currentEnemy = aliveEnemies.get(random.nextInt(aliveEnemies.size()));
                                         useSkill(player, currentEnemy, currentSkill);
                                     }
                                 }
@@ -326,7 +328,7 @@ public class Combat {
                                     }
                                 }
 
-                                for (Enemy enemy : enemiesList) {
+                                for (Enemy enemy : aliveEnemies) {
                                     currentEnemy = enemy;
                                     useSkill(player, currentEnemy, currentSkill);
                                 }
@@ -352,6 +354,10 @@ public class Combat {
                                         amount *= 1.5;
                                     }
                                     player.increaseMP(amount);
+
+                                } else {
+                                    player.increaseHP(player.getMaxHp());
+                                    player.increaseMP(player.getMaxMp());
                                 }
                             }
                             break;
@@ -365,14 +371,13 @@ public class Combat {
                 } else if (turnOrder.get(i).getType().equals("enemy")) {
                     currentEnemy = turnOrder.get(i);
                     if (currentEnemy.getHp() == 0) {
-                        int enemiesDefeated = 0;
-                        for (Enemy enemy : enemiesList) {
+                        for (Enemy enemy : aliveEnemies) {
                             if (enemy.getHp() == 0) {
-                                enemiesDefeated++;
+                                aliveEnemies.remove(enemy);
                             }
                         }
 
-                        if (enemiesDefeated == enemiesList.size()) {
+                        if (aliveEnemies.size() == 0) {
                             allEnemiesDefeated = true;
                         }
 
@@ -416,7 +421,7 @@ public class Combat {
                             currentEnemy.addTempAffinity(skillEffect[1], Integer.valueOf(skillEffect[3]));
 
                         } else {
-                            for (Enemy enemy : enemiesList) {
+                            for (Enemy enemy : aliveEnemies) {
                                 useSkill(enemy, null, currentSkill);
                             }
                         }
@@ -549,8 +554,8 @@ public class Combat {
 
         if (skill.getType().equals("strength")) {
             amplifier = attacker.getStrength() / receiver.getVitality();
-            if (amplifier > 2) {
-                amplifier = 2;
+            if (amplifier > 1.5) {
+                amplifier = 1.5;
             } else if (amplifier < .5) {
                 amplifier = .5;
             }
@@ -580,8 +585,8 @@ public class Combat {
 
         } else if (skill.getType().equals("magic")) {
             amplifier = attacker.getMagic() / receiver.getVitality();
-            if (amplifier > 2) {
-                amplifier = 2;
+            if (amplifier > 1.5) {
+                amplifier = 1.5;
             } else if (amplifier < .5) {
                 amplifier = .5;
             }
@@ -620,9 +625,12 @@ public class Combat {
         amplifier -= receiver.getStatBooster("defense") - 1;
 
         double damage = basePower * amplifier;
+        if (attacker.getType().equals("enemy")) {
+            damage *= .5;
+        }
+
         String element = skill.getSubType();
         String affinity;
-
         if (element.equals("non-elemental")) {
             affinity = "neutral";
             if (attacker.checkForSkill("Almighty_boost")) {
