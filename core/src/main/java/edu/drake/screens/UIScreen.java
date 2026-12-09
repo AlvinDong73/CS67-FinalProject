@@ -49,10 +49,12 @@ public abstract class UIScreen extends BaseScreen {
     @Override
     public void render(float delta) {
         super.render(delta);
-        stage.act(delta);
-        overlayStage.act(delta);
+        if (!viewingOverlay) {
+            stage.act(delta);
+        }
         stage.draw();
         if (viewingOverlay) {
+            overlayStage.act(delta);
             overlayStage.draw();
         }
     }

@@ -10,12 +10,19 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import edu.drake.Main;
 
 public class CombatRoom extends Room {
+    private CombatState state = CombatState.IN_COMBAT;
+
     public CombatRoom(Main game) {
         super(game);
     }
 
-    @Override
-    public Table buildCurrentRoomUI() {
+    public enum CombatState {
+        IN_COMBAT,
+        SELECTING_REWARDS,
+        SELECTING_NEXT_ROOM
+    }
+
+    public Table buildCombatUI() {
         Table screenRoot = new Table(uiSkin);
         Label label = new Label("COMBAT PLACEHOLDER", uiSkin.get("white", LabelStyle.class));
         screenRoot.row();
@@ -32,7 +39,6 @@ public class CombatRoom extends Room {
         win.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                switchState(RoomState.SELECTING_NEXT_ROOM);
             }
         });
         screenRoot.row();
@@ -44,5 +50,15 @@ public class CombatRoom extends Room {
             .pad(10)
             .minWidth(300);
         return screenRoot;
+    }
+
+    @Override
+    public Table buildCurrentRoomUI() {
+        switch (state) {
+            case IN_COMBAT:
+                return buildCombatUI();
+            default:
+                throw new RuntimeException("not implemented");
+        }
     }
 }

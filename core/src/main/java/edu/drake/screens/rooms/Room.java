@@ -19,13 +19,11 @@ import edu.drake.screens.UIScreen;
 
 public abstract class Room extends UIScreen {
     protected InputProcessor keyboard;
-    protected RoomState state;
     protected Player player;
     protected Table mainTable;
     private Label moneyLabel;
 
     public Room(Main game) {
-        state = RoomState.ACTIVE;
         game.save();
         Player p = game.getRun().getPlayer();
         this.player = game.getRun().getPlayer();
@@ -64,35 +62,11 @@ public abstract class Room extends UIScreen {
         return new InputMultiplexer(super.getInput(), keyboard);
     }
 
-    public enum RoomState {
-        SELECTING_NEXT_ROOM,
-        ACTIVE,
-    }
-
     public void togglePause() {
         if (viewingOverlay) {
-            switchState(state);
             hideOverlay();
         } else {
             showOverlay(buildPauseMenuUI());
-        }
-    }
-
-    public void switchState(RoomState state) {
-        this.state = state;
-        mainTable.clear();
-        mainTable.row();
-        mainTable.add(buildHUD()).expandX().fillX();
-        mainTable.row();
-        switch (state) {
-            case SELECTING_NEXT_ROOM:
-                mainTable.add(buildRoomSelectUI()).expand();
-                break;
-            case ACTIVE:
-                mainTable.add(buildCurrentRoomUI()).expand();
-                break;
-            default:
-                break;
         }
     }
 
@@ -156,41 +130,6 @@ public abstract class Room extends UIScreen {
         screenRoot.row();
         screenRoot.add(label).expand().pad(10).center();
 
-        TextButton quit = new TextButton("Quit", uiSkin);
-        quit.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                
-            }
-        });
-        TextButton settings = new TextButton("Settings", uiSkin);
-        quit.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                
-            }
-        });
-        TextButton resume = new TextButton("Resume", uiSkin);
-        resume.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                switchState(RoomState.ACTIVE);
-            }
-        });
-
-        screenRoot.row();
-        screenRoot.add(quit)
-            .pad(10)
-            .minWidth(300);
-        screenRoot.row();
-        screenRoot.add(settings)
-            .pad(10)
-            .minWidth(300);
-        screenRoot.row();
-        screenRoot.add(resume)
-            .pad(10)
-            .minWidth(300);
-
         return screenRoot;
     }
 
@@ -226,7 +165,6 @@ public abstract class Room extends UIScreen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 togglePause();
-                switchState(state);
             }
         });
 
@@ -260,21 +198,45 @@ public abstract class Room extends UIScreen {
         Label name = new Label(player.getName(), uiSkin);
         Label progress1 = new Label("Room " + player.getRoom() + "/" + player.getRoomsPerLevel(game), uiSkin);
         Label progress2 = new Label("Sector " + player.getLevel() + "/5 (" + player.getLevelName(game) + ")", uiSkin);
+        TextButton viewStats = new TextButton("Stats", uiSkin);
+        viewStats.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                showOverlay(buildPlayerDetailsUI());
+            }
+        });
+        TextButton pauseMenu = new TextButton("Pause", uiSkin);
+        pauseMenu.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                showOverlay(buildPauseMenuUI());
+            }
+        });
         hud.row();
         hud.add(name).pad(5).padRight(30).left();
         hud.add(progress1).pad(5).left();
         hud.add(progress2).pad(5).padRight(30).left();
         hud.add(moneyLabel).pad(5).left().expand();
+        hud.add(viewStats).pad(5).minWidth(100);
+        hud.add(pauseMenu).pad(5).minWidth(100);
         return hud;
+    }
+
+    public void refreshUI() {
+        mainTable.clear();
+        mainTable.row();
+        mainTable.add(buildHUD()).expandX().fillX();
+        mainTable.row();
+        mainTable.add(buildCurrentRoomUI()).expand();
     }
 
     @Override
     public void initUI(Table root) {
         mainTable = new Table(uiSkin);
         moneyLabel = new Label(String.valueOf("$"+player.getMoney()), uiSkin);
-        switchState(state);
         uiRoot.setBackground(uiSkin.getDrawable("f"+player.getLevel()));
         uiRoot.add(mainTable).expand().fill().center();
+        refreshUI();
     }
 
     @Override
