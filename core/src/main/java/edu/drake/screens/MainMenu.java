@@ -29,7 +29,7 @@ public class MainMenu extends UIScreen {
     @Override
     public void initUI(Table root) {
         root.row();
-        root.add(new Label("Hello World", uiSkin.get("white", LabelStyle.class)))
+        root.add(new Label("Hello World", uiSkin))
             .expand()
             .center();
         root.row();

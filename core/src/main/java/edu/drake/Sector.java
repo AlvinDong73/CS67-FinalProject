@@ -74,9 +74,9 @@ public class Sector {
 
     public ArrayList<Enemy> getNormalEncounter(int room) {
         if (room < rooms / 2) {
-            return asEnemyList(firstHalf.get(MathUtils.random(firstHalf.size())));
+            return asEnemyList(firstHalf.get(MathUtils.random(firstHalf.size() - 1)));
         } else {
-            return asEnemyList(lastHalf.get(MathUtils.random(lastHalf.size())));
+            return asEnemyList(lastHalf.get(MathUtils.random(lastHalf.size() - 1)));
         }
     }
 

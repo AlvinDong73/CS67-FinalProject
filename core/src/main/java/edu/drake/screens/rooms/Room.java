@@ -150,18 +150,12 @@ public abstract class Room extends UIScreen {
                 game.setScreen(new MainMenu(game));
             }
         });
-        TextButton settings = new TextButton("Settings", uiSkin);
-        settings.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                // TODO: settings menu
-            }
-        });
         TextButton quit = new TextButton("Forefit Run", uiSkin);
         quit.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // TODO: give up function
+                game.clear();
+                game.setScreen(new MainMenu(game));
             }
         });
         TextButton resume = new TextButton("Resume", uiSkin);
@@ -174,10 +168,6 @@ public abstract class Room extends UIScreen {
 
         screenRoot.row();
         screenRoot.add(mainMenu)
-            .pad(10)
-            .minWidth(300);
-        screenRoot.row();
-        screenRoot.add(settings)
             .pad(10)
             .minWidth(300);
         screenRoot.row();

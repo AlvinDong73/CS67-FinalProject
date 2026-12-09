@@ -8,12 +8,19 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 
 import edu.drake.Main;
+import edu.drake.game.CombatData;
 
 public class CombatRoom extends Room {
+    private CombatData combatData;
     private CombatState state = CombatState.IN_COMBAT;
 
     public CombatRoom(Main game, boolean noIncrement) {
         super(game, noIncrement);
+        combatData = (CombatData) game.getRun().getCurrent();
+        if (combatData == null) {
+            throw new IllegalStateException();
+        }
+        combatData.populateEnemies(player.getLevel(), game);
     }
 
     public enum CombatState {
