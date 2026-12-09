@@ -30,7 +30,12 @@ public class Main extends Game {
     private Viewport viewport;
     private Optional<RunState> run;
     private ArrayList<Sector> sectors;
+    private SkillDatabase db;
     private Preferences preferences;
+
+    public void initDB() {
+        db = new SkillDatabase();
+    }
 
     @Override
     public void create() {
@@ -94,6 +99,10 @@ public class Main extends Game {
 
     public RunState getRun() {
         return run.orElse(null);
+    }
+
+    public SkillDatabase getDb() {
+        return db;
     }
 
     public void save() {

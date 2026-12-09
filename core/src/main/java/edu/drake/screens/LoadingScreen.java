@@ -53,6 +53,7 @@ public class LoadingScreen extends BaseScreen {
         game.addSector("Carina");
         game.addSector("Delphinus");
         game.addSector("Eridanus");
+        game.initDB();
         AssetManager manager = game.getManager();
         for (String path : ATLAS_PATHS) {
             manager.load("sprites/" + path, TextureAtlas.class);

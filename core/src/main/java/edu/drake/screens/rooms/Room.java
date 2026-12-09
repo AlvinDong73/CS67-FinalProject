@@ -1,12 +1,10 @@
 package edu.drake.screens.rooms;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -23,16 +21,11 @@ public abstract class Room extends UIScreen {
     protected InputProcessor keyboard;
     protected RoomState state;
     protected Player player;
-    protected boolean isPaused;
-    protected boolean isViewingStats;
-    protected boolean isViewingSettings;
-    protected Stack uiStack;
     protected Table mainTable;
     private Label moneyLabel;
 
     public Room(Main game) {
         state = RoomState.ACTIVE;
-        isPaused = false;
         game.save();
         Player p = game.getRun().getPlayer();
         this.player = game.getRun().getPlayer();
@@ -47,7 +40,7 @@ public abstract class Room extends UIScreen {
     }
 
     @Override
-    public void initializeInput() {
+    public InputProcessor getInput() {
         this.keyboard = new KeyboardInput() {
             @Override
             public boolean keyDown(int keycode) {
@@ -68,7 +61,7 @@ public abstract class Room extends UIScreen {
                 return false;
             }
         };
-        Gdx.input.setInputProcessor(new InputMultiplexer(stage, keyboard));
+        return new InputMultiplexer(super.getInput(), keyboard);
     }
 
     public enum RoomState {
@@ -77,14 +70,11 @@ public abstract class Room extends UIScreen {
     }
 
     public void togglePause() {
-        if (isPaused) {
+        if (viewingOverlay) {
             switchState(state);
-            isPaused = false;
+            hideOverlay();
         } else {
-            uiRoot.clear();
-            uiRoot.row();
-            uiRoot.add(buildPauseMenuUI()).expand();
-            isPaused = true;
+            showOverlay(buildPauseMenuUI());
         }
     }
 
@@ -208,7 +198,7 @@ public abstract class Room extends UIScreen {
         Table screenRoot = new Table(uiSkin);
         Label label = new Label("Paused", uiSkin.get("white", LabelStyle.class));
         screenRoot.row();
-        screenRoot.add(label).expand().pad(10).center();
+        screenRoot.add(label).pad(10).center();
 
         TextButton mainMenu = new TextButton("Main Menu", uiSkin);
         mainMenu.addListener(new ChangeListener() {
@@ -257,6 +247,8 @@ public abstract class Room extends UIScreen {
             .pad(10)
             .minWidth(300);
 
+        screenRoot.setBackground(uiSkin.getDrawable("overlayBg"));
+
         return screenRoot;
     }
 
@@ -278,13 +270,11 @@ public abstract class Room extends UIScreen {
 
     @Override
     public void initUI(Table root) {
-        uiStack = new Stack();
         mainTable = new Table(uiSkin);
         moneyLabel = new Label(String.valueOf("$"+player.getMoney()), uiSkin);
         switchState(state);
-        uiStack.add(mainTable);
         uiRoot.setBackground(uiSkin.getDrawable("f"+player.getLevel()));
-        uiRoot.add(uiStack).expand().fill().center();
+        uiRoot.add(mainTable).expand().fill().center();
     }
 
     @Override

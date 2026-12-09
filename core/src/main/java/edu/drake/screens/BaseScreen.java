@@ -1,6 +1,7 @@
 package edu.drake.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -22,7 +23,11 @@ public abstract class BaseScreen implements Screen {
     protected Stage stage;
 
     public void initializeInput() {
-        Gdx.input.setInputProcessor(stage);
+        Gdx.input.setInputProcessor(getInput());
+    }
+
+    public InputProcessor getInput() {
+        return stage;
     }
 
     public BaseScreen(Main game) {

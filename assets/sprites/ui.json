@@ -33,6 +33,7 @@
     "f3": { "name": "dot", "color": "f3" },
     "f4": { "name": "dot", "color": "f4" },
     "f5": { "name": "dot", "color": "f5" },
+    "overlayBg": { "name": "dot", "color": "semiTransparent"},
     "buttonUp": { "name": "base", "color": "up" },
     "buttonOver": { "name": "base", "color": "over" },
     "buttonDown": { "name": "base-press", "color": "down" },
