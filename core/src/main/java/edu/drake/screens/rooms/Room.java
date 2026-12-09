@@ -15,6 +15,7 @@ import edu.drake.Player;
 import edu.drake.RunState;
 import edu.drake.game.RoomType;
 import edu.drake.screens.KeyboardInput;
+import edu.drake.screens.MainMenu;
 import edu.drake.screens.UIScreen;
 
 public abstract class Room extends UIScreen {
@@ -23,15 +24,17 @@ public abstract class Room extends UIScreen {
     protected Table mainTable;
     private Label moneyLabel;
 
-    public Room(Main game) {
+    public Room(Main game, boolean noIncrement) {
         game.save();
         Player p = game.getRun().getPlayer();
         this.player = game.getRun().getPlayer();
-        if (p.getRoom() >= p.getRoomsPerLevel(game)) {
-            p.nextLevel();
-            game.getRun().setSeenRandomShop(false);
-        } else {
-            p.incrementRoom();
+        if (!noIncrement) {
+            if (p.getRoom() >= p.getRoomsPerLevel(game)) {
+                p.nextLevel();
+                game.getRun().setSeenRandomShop(false);
+            } else {
+                p.incrementRoom();
+            }
         }
         moneyLabel = null;
         super(game);
@@ -85,9 +88,9 @@ public abstract class Room extends UIScreen {
                 state.setCurrent(state.getLeft());
                 state.setRooms(game);
                 if (state.getCurrent().getType() != RoomType.SHOP) {
-                    game.setScreen(new CombatRoom(game));
+                    game.setScreen(new CombatRoom(game, false));
                 } else {
-                    game.setScreen(new ShopRoom(game));
+                    game.setScreen(new ShopRoom(game, false));
                 }
             }
         });
@@ -107,9 +110,9 @@ public abstract class Room extends UIScreen {
                     game.getRun().setCurrent(state.getRight());
                     state.setRooms(game);
                     if (state.getCurrent().getType() != RoomType.SHOP) {
-                        game.setScreen(new CombatRoom(game));
+                        game.setScreen(new CombatRoom(game, false));
                     } else {
-                        game.setScreen(new ShopRoom(game));
+                        game.setScreen(new ShopRoom(game, false));
                     }
                 }
             });
@@ -137,13 +140,14 @@ public abstract class Room extends UIScreen {
         Table screenRoot = new Table(uiSkin);
         Label label = new Label("Paused", uiSkin.get("white", LabelStyle.class));
         screenRoot.row();
-        screenRoot.add(label).pad(10).center();
+        screenRoot.add(label).pad(30).center();
 
         TextButton mainMenu = new TextButton("Main Menu", uiSkin);
         mainMenu.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // TODO: save game then quit to main menu
+                game.save();
+                game.setScreen(new MainMenu(game));
             }
         });
         TextButton settings = new TextButton("Settings", uiSkin);
@@ -185,7 +189,7 @@ public abstract class Room extends UIScreen {
             .pad(10)
             .minWidth(300);
 
-        screenRoot.setBackground(uiSkin.getDrawable("overlayBg"));
+        screenRoot.setBackground("overlayBg");
 
         return screenRoot;
     }

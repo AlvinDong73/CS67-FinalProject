@@ -31,6 +31,7 @@ public class LoadingScreen extends BaseScreen {
 
     private final String[] ATLAS_PATHS = {
             "ui.atlas",
+            "art.atlas",
     };
     private final String[] SKIN_PATHS = {
             "ui.json",

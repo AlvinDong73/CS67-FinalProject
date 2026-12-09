@@ -12,8 +12,8 @@ import edu.drake.Main;
 public class CombatRoom extends Room {
     private CombatState state = CombatState.IN_COMBAT;
 
-    public CombatRoom(Main game) {
-        super(game);
+    public CombatRoom(Main game, boolean noIncrement) {
+        super(game, noIncrement);
     }
 
     public enum CombatState {
@@ -57,6 +57,8 @@ public class CombatRoom extends Room {
         switch (state) {
             case IN_COMBAT:
                 return buildCombatUI();
+            case SELECTING_NEXT_ROOM:
+                return buildRoomSelectUI();
             default:
                 throw new RuntimeException("not implemented");
         }

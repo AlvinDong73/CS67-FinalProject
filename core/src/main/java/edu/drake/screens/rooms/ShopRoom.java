@@ -9,8 +9,8 @@ import edu.drake.game.ShopData;
 
 public class ShopRoom extends Room {
     private ShopData shopData;
-    public ShopRoom(Main game) {
-        super(game);
+    public ShopRoom(Main game, boolean noIncrement) {
+        super(game, noIncrement);
         shopData = (ShopData) game.getRun().getCurrent();
         if (shopData == null) {
             throw new IllegalStateException();
