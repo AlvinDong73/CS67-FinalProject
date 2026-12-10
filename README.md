@@ -13,23 +13,23 @@ This game was developed for our final project.
 
 # Notable Parts of the Codebase
 
-Entity
+**Entity**
  - Player
  - Enemy
 
-RoomData
+**RoomData**
  - CombatData
    - EliteData
    - BossData
  - ShopData
 
-CombatReward (interface)
+**CombatReward** (interface)
  - ItemReward
  - MoneyReward
  - SkillReward
  - StatReward
 
-Screen (interface from LibGDX)
+**Screen** (interface from LibGDX)
  - BaseScreen
    - LoadingScreen
    - UIScreen
@@ -38,6 +38,6 @@ Screen (interface from LibGDX)
        - ShopRoom
        - CombatRoom
 
-SkillDatabase (graph data structure)
+**SkillDatabase** (graph data structure)
 
-RunState (main data storage class)
+**RunState** (main data storage class)
