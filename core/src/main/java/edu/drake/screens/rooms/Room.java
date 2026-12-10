@@ -1,18 +1,23 @@
 package edu.drake.screens.rooms;
 
+import java.util.Map.Entry;
+
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 
+import edu.drake.Item;
 import edu.drake.Main;
 import edu.drake.Player;
 import edu.drake.RunState;
+import edu.drake.Skill;
 import edu.drake.game.RoomType;
 import edu.drake.screens.KeyboardInput;
 import edu.drake.screens.MainMenu;
@@ -129,10 +134,57 @@ public abstract class Room extends UIScreen {
 
     public Table buildPlayerDetailsUI() {
         Table screenRoot = new Table(uiSkin);
-        Label label = new Label("Paused", uiSkin.get("white", LabelStyle.class));
+        Label label = new Label("Player Details", uiSkin.get("white", LabelStyle.class));
         screenRoot.row();
-        screenRoot.add(label).expand().pad(10).center();
-
+        screenRoot.add(label).pad(10).center().colspan(2);
+        Label playerDesc = new Label(player.toString(), uiSkin.get("white", LabelStyle.class));
+        screenRoot.row();
+        screenRoot.add(playerDesc).pad(10).center();
+        screenRoot.setBackground("overlayBg");
+        Table items = new Table(uiSkin);
+        for (Entry<String, Integer> e : player.getInventoryHashMap().entrySet()) {
+            items.row();
+            Item curr = new Item(e.getKey());
+            items.add(new Label(e.getKey(), uiSkin.get("white", LabelStyle.class))).left().expand().pad(5);
+            items.add(new Label(e.getValue()+"/"+curr.getCapacity(), uiSkin.get("white", LabelStyle.class))).right().pad(5);
+        }
+        if (player.getInventoryHashMap().isEmpty()) {
+            items.row();
+            items.add(new Label("NO ITEMS", uiSkin.get("white", LabelStyle.class))).center().expand().pad(5);
+        }
+        screenRoot.add(new ScrollPane(items, uiSkin)).minSize(200, 350);
+        Table allSkills = new Table(uiSkin);
+        for (String e : player.getSkills()) {
+            allSkills.row();
+            Skill curr = game.getDb().getSkill(e);
+            allSkills.add(new Label(e, uiSkin.get("white", LabelStyle.class))).left().expand().pad(5);
+            String cost = String.valueOf(curr.getCost());
+            if (curr.getType().equals("strength")) {
+                cost += " HP";
+            } else if (curr.getType().equals(e)) {
+                cost = "N/A";
+            } else {
+                cost += " MP";
+            }
+            allSkills.add(new Label(cost, uiSkin.get("white", LabelStyle.class))).right().pad(5);
+        }
+        if (player.getSkills().isEmpty()) {
+            allSkills.row();
+            allSkills.add(new Label("NO SKILLS", uiSkin.get("white", LabelStyle.class))).center().expand().pad(5);
+        }
+        screenRoot.add(new ScrollPane(allSkills, uiSkin)).minSize(200, 350);
+        screenRoot.row();
+        TextButton resume = new TextButton("Resume", uiSkin);
+        resume.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                togglePause();
+            }
+        });
+        screenRoot.add(resume)
+            .pad(10)
+            .minWidth(300)
+            .colspan(2);
         return screenRoot;
     }
 
@@ -181,6 +233,26 @@ public abstract class Room extends UIScreen {
 
         screenRoot.setBackground("overlayBg");
 
+        return screenRoot;
+    }
+
+    public Table buildGameOver() {
+        Table screenRoot = new Table(uiSkin);
+        TextButton quit = new TextButton("Return To Main Menu", uiSkin);
+        quit.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.clear();
+                game.setScreen(new MainMenu(game));
+            }
+        });
+        screenRoot.row();
+        screenRoot.add(new Label("GAME OVER", uiSkin.get("white", LabelStyle.class)))
+            .pad(10);
+        screenRoot.row();
+        screenRoot.add(quit)
+            .pad(10)
+            .minWidth(300);
         return screenRoot;
     }
 

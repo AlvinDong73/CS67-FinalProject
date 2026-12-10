@@ -3,8 +3,7 @@ package edu.drake.game;
 import java.io.Serializable;
 import java.util.Optional;
 
-import com.badlogic.gdx.Game;
-
+import edu.drake.Main;
 import edu.drake.Player;
 import edu.drake.SelectRandom;
 import edu.drake.SkillDatabase;
@@ -18,13 +17,22 @@ public class SkillReward implements CombatReward, Serializable {
         selected = Optional.empty();
     }
     @Override
-    public void collect(Player player, Game game) {
+    public void collect(Player player, Main game) {
         if (selected.isEmpty()) {
             return;
         }
-        player.addSkill(skillChoices[selected.get()]);
+        game.getDb().getSkill(skillChoices[selected.get()]).learnSkill(player);
     }
     public void setSelection(int i) {
         selected = Optional.of(i);
+    }
+
+    public String[] getSkillChoices() {
+        return skillChoices;
+    }
+
+    @Override
+    public String toString() {
+        return "Choose 1 of " + skillChoices.length + " skills to learn";
     }
 }

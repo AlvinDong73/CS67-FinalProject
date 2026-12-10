@@ -28,6 +28,11 @@ public class RunState implements Serializable {
 
     public RunState(String name, Main game) {
         player = new Player(name);
+        String[] starting = new SelectRandom<Skill>(game.getDb().getUnlockableSkills(player.getSkills()), 1, 3).getSelected();
+        for (String skill : starting) {
+            Skill s = game.getDb().getSkill(skill);
+            s.learnSkill(player);
+        }
         seenRandomShop = false;
         current = new CombatData(ExtraRewardType.SKILL);
         setRooms(game);

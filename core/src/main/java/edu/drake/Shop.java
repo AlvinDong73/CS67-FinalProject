@@ -6,7 +6,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Scanner;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -20,7 +19,6 @@ public class Shop implements Serializable {
     private SelectRandom<Item> randomItems;
     private SelectRandom<Skill> randomSkills;
     private String[] randomItemsList, randomSkillsList;
-    private Scanner input;
 
     public Shop() {
         try (InputStream input = Player.class.getResourceAsStream("/edu/drake/game_data.json")) {
@@ -41,8 +39,6 @@ public class Shop implements Serializable {
         } catch (IOException e) {
             throw new IllegalStateException("Could not read /edu/drake/game_data.json", e);
         }
-
-        input = new Scanner(System.in);
     }
 
     public void updateShop(Player player, SkillDatabase skillData) {
@@ -113,6 +109,92 @@ public class Shop implements Serializable {
         }
     }
 
+    /* ---------- Non-console API used by the GUI (ShopRoom) ---------- */
+
+    public enum PurchaseResult {
+        SUCCESS,
+        UNAVAILABLE,
+        INSUFFICIENT_FUNDS,
+        AT_CAPACITY
+    }
+
+    private int refreshCount = 0;
+
+    public int getSlotCount() {
+        return shopSlots.length;
+    }
+
+    /** Name of the item/skill in a slot, or null if the slot is empty. */
+    public String getSlot(int index) {
+        return shopSlots[index];
+    }
+
+    /** Slots 0-5 hold items, slots 6-8 hold skills. */
+    public boolean isSkillSlot(int index) {
+        return index >= 6;
+    }
+
+    public int getCost(int index, SkillDatabase skillData) {
+        String name = shopSlots[index];
+        if (name == null) {
+            return 0;
+        }
+        if (isSkillSlot(index)) {
+            return skillData.getSkill(name).getLevel() * 50;
+        }
+        return new Item(name).getCost();
+    }
+
+    /** Checks whether a slot can be bought, without changing any state. */
+    public PurchaseResult canBuy(int index, Player player, SkillDatabase skillData) {
+        String name = shopSlots[index];
+        if (name == null) {
+            return PurchaseResult.UNAVAILABLE;
+        }
+        if (getCost(index, skillData) > player.getMoney()) {
+            return PurchaseResult.INSUFFICIENT_FUNDS;
+        }
+        if (!isSkillSlot(index) && player.checkForItem(name) >= new Item(name).getCapacity()) {
+            return PurchaseResult.AT_CAPACITY;
+        }
+        return PurchaseResult.SUCCESS;
+    }
+
+    /** Buys the item/skill in a slot if possible. Skills are removed from the shop once bought. */
+    public PurchaseResult buy(int index, Player player, SkillDatabase skillData) {
+        PurchaseResult result = canBuy(index, player, skillData);
+        if (result != PurchaseResult.SUCCESS) {
+            return result;
+        }
+        String name = shopSlots[index];
+        int cost = getCost(index, skillData);
+        if (isSkillSlot(index)) {
+            skillData.getSkill(name).learnSkill(player);
+            shopSlots[index] = null;
+        } else {
+            player.addItem(name);
+        }
+        player.increaseMoney(-cost);
+        return result;
+    }
+
+    /** Cost of the next refresh: the first is free, then each costs 10 more. */
+    public int getRefreshCost() {
+        return refreshCount * 10;
+    }
+
+    /** Rerolls the shop's stock. Returns false if the player can't afford it. */
+    public boolean refresh(Player player, SkillDatabase skillData) {
+        int cost = getRefreshCost();
+        if (cost > player.getMoney()) {
+            return false;
+        }
+        player.increaseMoney(-cost);
+        refreshCount++;
+        updateShop(player, skillData);
+        return true;
+    }
+
     public void displayShop(Player player, SkillDatabase skillData) {
         int refreshCounter = 0;
         while (true) {
@@ -140,7 +222,7 @@ public class Shop implements Serializable {
             }
 
             System.out.print("\nMake your selection ($" + player.getMoney() + ", refresh cost: " + refreshCounter*10 + "): ");
-            String choice = input.nextLine();
+            String choice = "input.nextLine()";
 
             if (choice.toLowerCase().equals("exit")) {
                 break;
@@ -172,7 +254,7 @@ public class Shop implements Serializable {
                     }
 
                     System.out.print("Buying " + shopSelection + ". Confirm? ");
-                    String confirmation = input.nextLine();
+                    String confirmation = "input.nextLine()";
                     if (confirmation.toLowerCase().equals("yes")) {
                         player.addItem(shopSelection);
                         player.increaseMoney(-currentItem.getCost());
@@ -192,7 +274,7 @@ public class Shop implements Serializable {
                     }
 
                     System.out.print("Buying " + shopSelection + ". Confirm? ");
-                    String confirmation = input.nextLine();
+                    String confirmation = "input.nextLine()";
                     if (confirmation.toLowerCase().equals("yes")) {
                         currentSkill.learnSkill(player);
                         player.increaseMoney(-cost);

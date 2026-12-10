@@ -2,11 +2,12 @@ package edu.drake;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serializable;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class Item implements HasLevel {
+public class Item implements HasLevel, Serializable {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private String name;
     private String type, subtype;

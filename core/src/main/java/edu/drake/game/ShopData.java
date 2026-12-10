@@ -6,11 +6,13 @@ import edu.drake.SkillDatabase;
 
 public class ShopData extends RoomData {
     private Shop shop;
+    private boolean initialized;
 
     public ShopData() {
         super();
         type = RoomType.SHOP;
         shop = new Shop();
+        initialized = false;
     }
 
     @Override
@@ -24,5 +26,10 @@ public class ShopData extends RoomData {
 
     public void init(Player p, SkillDatabase d) {
         shop.updateShop(p, d);
+        initialized = true;
+    }
+
+    public boolean isInitialized() {
+        return initialized;
     }
 }

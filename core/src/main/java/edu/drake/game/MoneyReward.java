@@ -2,8 +2,7 @@ package edu.drake.game;
 
 import java.io.Serializable;
 
-import com.badlogic.gdx.Game;
-
+import edu.drake.Main;
 import edu.drake.Player;
 
 public class MoneyReward implements CombatReward, Serializable {
@@ -13,7 +12,16 @@ public class MoneyReward implements CombatReward, Serializable {
         dollars = money;
     }
     @Override
-    public void collect(Player player, Game game) {
+    public void collect(Player player, Main game) {
         player.increaseMoney(dollars);
+    }
+
+    public int getDollars() {
+        return dollars;
+    }
+
+    @Override
+    public String toString() {
+        return "$" + dollars;
     }
 }

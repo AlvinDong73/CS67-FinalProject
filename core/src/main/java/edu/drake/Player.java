@@ -142,6 +142,10 @@ public class Player extends Entity {
         return returnString;
     }
 
+    public HashMap<String, Integer> getInventoryHashMap() {
+        return this.inventory;
+    }
+
     public void addItem(String itemName) {
         String item = Combat.capitalize(itemName);
         Item currentItem = new Item(item);
@@ -158,7 +162,7 @@ public class Player extends Entity {
     public Item useItem(String item) {
         String itemName = Combat.capitalize(item);
         if (this.inventory.containsKey(itemName)) {
-            if (!(itemName.equals("Lifesaving_medicine") | itemName.equals("Chakra_elixir"))) {
+            if (!(itemName.equals("Lifesaving_medicine") || itemName.equals("Chakra_elixir"))) {
                 this.inventory.replace(itemName, this.inventory.get(itemName) - 1);
                 if (this.inventory.get(itemName) == 0) {
                     this.inventory.remove(itemName);

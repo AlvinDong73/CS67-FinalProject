@@ -116,6 +116,7 @@ public class Main extends Game {
                 out.close();
             } catch (IOException e) {
                 System.out.println("something went wrong with saving data");
+                System.out.println(e);
             }
         });
     }
@@ -133,8 +134,10 @@ public class Main extends Game {
             }
         } catch (IOException e) {
             System.out.println("something went wrong with loading data");
+            System.out.println(e);
         } catch (ClassNotFoundException e) {
             System.out.println("something went wrong with loading data");
+            System.out.println(e);
         }
     }
 

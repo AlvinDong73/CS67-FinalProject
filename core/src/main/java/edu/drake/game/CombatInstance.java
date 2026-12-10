@@ -2,6 +2,7 @@ package edu.drake.game;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -11,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import edu.drake.Combat;
 import edu.drake.Enemy;
 import edu.drake.Entity;
+import edu.drake.Item;
 import edu.drake.Player;
 import edu.drake.Skill;
 import edu.drake.SkillDatabase;
@@ -124,7 +126,6 @@ public class CombatInstance {
                     appendToCombatLog(combatLog, Combat.useSkill(currentEnemy, player, currentSkill));
                 }
             }
-            cullDeadEntities();
         } else {
             player.clearGuard();
             player.healOverTime();
@@ -136,13 +137,211 @@ public class CombatInstance {
                 return false;
             }
         }
+        cullDeadEntities();
         return isPlayerAction;
     }
     public void processPlayerAction(Table combatLog, SkillDatabase db, String action) {
         if (action.equals("guard")) {
             appendToCombatLog(combatLog, player.getName() + " guards. (Incoming damage reduced until next turn)");
             player.guard();
+            return;
         }
+        String[] processed = action.split(" ");
+        if (processed[0].equals("item")) {
+            processItemAction(combatLog, db, processed);
+        } else if (processed[0].equals("attack")) {
+            Skill s = db.getSkill("Attack");
+            Entity target = allCombatants.get(Integer.parseInt(processed[1]));
+            appendToCombatLog(combatLog, Combat.useSkill(player, target, s));
+        } else if (processed[0].equals("skill")) {
+            Skill s = db.getSkill(processed[1]);
+            if (s.getTarget().equals("single-target")) {
+                int numHits;
+                if (s.getMinHits() != s.getMaxHits()) {
+                    numHits = MathUtils.random.nextInt(s.getMinHits(), s.getMaxHits());
+                } else {
+                    numHits = 1;
+                }
+                Entity target = allCombatants.get(Integer.parseInt(processed[2]));
+                for (int j=0; j<numHits; j++) {
+                    appendToCombatLog(combatLog, Combat.useSkill(player, target, s));
+                }
+            } else if (s.getTarget().equals("all")) {
+                for (Entity e : allCombatants) {
+                    if (e.getType().equals("enemy")) {
+                        int numHits;
+                        if (s.getMinHits() != s.getMaxHits()) {
+                            numHits = MathUtils.random.nextInt(s.getMinHits(), s.getMaxHits());
+                        } else {
+                            numHits = 1;
+                        }
+                        for (int j=0; j<numHits; j++) {
+                            appendToCombatLog(combatLog, Combat.useSkill(player, e, s));
+                        }
+                    }
+                }
+            } else if (s.getTarget().equals("random-target")) {
+                int numHits = MathUtils.random.nextInt(s.getMinHits(), s.getMaxHits());
+                for (int j=0; j<numHits; j++) {
+                    Enemy currentEnemy = allEnemies.get(MathUtils.random.nextInt(allEnemies.size()));
+                    appendToCombatLog(combatLog, Combat.useSkill(player, currentEnemy, s));
+                }
+            } else if (s.getTarget().equals("self")) {
+                appendToCombatLog(combatLog, Combat.useSkill(player, null, s));
+            } else if (s.getTarget().equals("universal")) { // Silent prayer
+                for (Entity combatant : allCombatants) {
+                    combatant.clearStatBuffs();
+                    combatant.clearStatDebuffs();
+                }
+            }
+            if (s.getType().equals("strength")) {
+                double hpCost = s.getCost() / 100 * player.getMaxHp();
+                if (player.checkForSkill("Apt_pupil")) {
+                    hpCost *= 0.75;
+                }
+                player.increaseHP(-hpCost);
+
+            } else {
+                double mpCost = s.getCost();
+                if (player.checkForSkill("Magic_mastery")) {
+                    mpCost *= 0.75;
+                }
+                player.increaseMP(-mpCost);
+            }
+        }
+    }
+    /**
+     * Handles an "item <ItemName> [targetIndex]" action. targetIndex indexes into allCombatants
+     * and is only needed for single-target attack items.
+     */
+    private void processItemAction(Table combatLog, SkillDatabase db, String[] processed) {
+        Item item = player.useItem(processed[1]);
+        if (item == null) {
+            appendToCombatLog(combatLog, player.getName() + " doesn't have " + processed[1] + "!");
+            return;
+        }
+        appendToCombatLog(combatLog, player.getName() + " uses " + item.getName() + ".");
+        boolean itemAmp = player.checkForSkill("Item_amp");
+
+        if (item.getType().equals("attack")) {
+            Skill s = db.getSkill(item.getSkillName());
+            if (itemAmp) {
+                s = upgradeItemSkill(db, s);
+            }
+            if (s.getTarget().equals("single-target")) {
+                Entity target = allCombatants.get(Integer.parseInt(processed[2]));
+                int numHits = rollHits(s);
+                for (int j = 0; j < numHits; j++) {
+                    appendToCombatLog(combatLog, Combat.useSkill(player, target, s));
+                }
+            } else if (s.getTarget().equals("all")) {
+                for (Entity e : allCombatants) {
+                    if (e.getType().equals("enemy")) {
+                        int numHits = rollHits(s);
+                        for (int j = 0; j < numHits; j++) {
+                            appendToCombatLog(combatLog, Combat.useSkill(player, e, s));
+                        }
+                    }
+                }
+            } else if (s.getTarget().equals("random-target")) {
+                List<Entity> aliveEnemies = new ArrayList<>();
+                for (Entity e : allCombatants) {
+                    if (e.getType().equals("enemy")) {
+                        aliveEnemies.add(e);
+                    }
+                }
+                int numHits = MathUtils.random.nextInt(s.getMinHits(), s.getMaxHits());
+                for (int j = 0; j < numHits; j++) {
+                    Entity target = aliveEnemies.get(MathUtils.random.nextInt(aliveEnemies.size()));
+                    appendToCombatLog(combatLog, Combat.useSkill(player, target, s));
+                }
+            }
+
+        } else if (item.getType().equals("buff")) {
+            Skill s = db.getSkill(item.getSkillName());
+            if (itemAmp) {
+                s = upgradeItemSkill(db, s);
+            }
+            appendToCombatLog(combatLog, Combat.useSkill(player, null, s));
+
+        } else if (item.getType().equals("debuff")) {
+            Skill s = db.getSkill(item.getSkillName());
+            if (itemAmp) {
+                s = upgradeItemSkill(db, s);
+            }
+            for (Entity e : allCombatants) {
+                if (e.getType().equals("enemy")) {
+                    appendToCombatLog(combatLog, Combat.useSkill(player, e, s));
+                }
+            }
+
+        } else if (item.getType().equals("shield")) {
+            if (itemAmp) {
+                player.upgradedAddTempAffinity(item.getSubType(), item.getDuration());
+            } else {
+                player.addTempAffinity(item.getSubType(), item.getDuration());
+            }
+            appendToCombatLog(combatLog, player.getName() + " is shielded against " + item.getSubType() + ".");
+
+        } else if (item.getType().equals("recovery")) {
+            if (item.getSubType().equals("hp")) {
+                double amount = item.getEffectValue() / 100 * player.getMaxHp();
+                if (itemAmp) {
+                    amount *= 1.5;
+                }
+                player.increaseHP(amount);
+                appendToCombatLog(combatLog, player.getName() + " recovers HP.");
+            } else if (item.getSubType().equals("mp")) {
+                double amount = item.getEffectValue() / 100 * player.getMaxMp();
+                if (itemAmp) {
+                    amount *= 1.5;
+                }
+                player.increaseMP(amount);
+                appendToCombatLog(combatLog, player.getName() + " recovers MP.");
+            } else {
+                player.increaseHP(player.getMaxHp());
+                player.increaseMP(player.getMaxMp());
+                appendToCombatLog(combatLog, player.getName() + " is fully restored!");
+            }
+        }
+        // "stat" items are already applied inside Player.useItem
+    }
+    private static int rollHits(Skill s) {
+        if (s.getMinHits() != s.getMaxHits()) {
+            return MathUtils.random.nextInt(s.getMinHits(), s.getMaxHits());
+        }
+        return 1;
+    }
+    /** Item_amp upgrades for skills cast through items. Returns the original skill if no upgrade exists. */
+    private static Skill upgradeItemSkill(SkillDatabase db, Skill s) {
+        String upgraded;
+        switch (s.getName()) {
+            // attack items
+            case "Rampage":      upgraded = "Blight"; break;
+            case "Rapid_needle": upgraded = "Blast_arrow"; break;
+            case "Agilao":       upgraded = "Agidyne"; break;
+            case "Maragi":       upgraded = "Maragion"; break;
+            case "Bufula":       upgraded = "Bufudyne"; break;
+            case "Mabufu":       upgraded = "Mabufula"; break;
+            case "Zionga":       upgraded = "Ziodyne"; break;
+            case "Mazio":        upgraded = "Mazionga"; break;
+            case "Zanma":        upgraded = "Zandyne"; break;
+            case "Mazan":        upgraded = "Mazanma"; break;
+            case "Hama":         upgraded = "Hamaon"; break;
+            case "Mahama":       upgraded = "Mahamaon"; break;
+            case "Mudo":         upgraded = "Mudoon"; break;
+            case "Mamudo":       upgraded = "Mamudoon"; break;
+            case "Megido":       upgraded = "Megidolaon"; break;
+            // buff items
+            case "Tarukaja":     upgraded = "Charge"; break;
+            case "Makakaja":     upgraded = "Concentrate"; break;
+            case "Rakukaja":     upgraded = "Fortify"; break;
+            // debuff items
+            case "Tarunda":      upgraded = "War_cry"; break;
+            case "Rakunda":      upgraded = "Acid_breath"; break;
+            default:             return s;
+        }
+        return db.getSkill(upgraded);
     }
     public void recalcTurnOrder() {
         allCombatants.sort((a, b) -> Double.compare(b.getAgility(), a.getAgility()));
@@ -158,5 +357,11 @@ public class CombatInstance {
         if (state != CombatState.LOST && allCombatants.size() == 1 && allCombatants.get(0).getType().equals("player")) {
             state = CombatState.WON;
         }
+    }
+    public Optional<Boolean> isCombatWon() {
+        if (state == CombatState.FIGHTING) {
+            return Optional.empty();
+        }
+        return Optional.of(state == CombatState.WON);
     }
 }

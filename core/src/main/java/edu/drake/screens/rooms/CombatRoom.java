@@ -1,5 +1,6 @@
 package edu.drake.screens.rooms;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map.Entry;
 
@@ -18,10 +19,18 @@ import com.badlogic.gdx.utils.Align;
 
 import edu.drake.Enemy;
 import edu.drake.Entity;
+import edu.drake.Item;
 import edu.drake.Main;
 import edu.drake.Player;
+import edu.drake.Skill;
 import edu.drake.game.CombatData;
 import edu.drake.game.CombatInstance;
+import edu.drake.game.CombatReward;
+import edu.drake.game.ItemReward;
+import edu.drake.game.MoneyReward;
+import edu.drake.game.SkillReward;
+import edu.drake.game.StatReward;
+import edu.drake.game.StatReward.PossibleStatBuff;
 
 public class CombatRoom extends Room {
     private CombatData combatData;
@@ -35,6 +44,7 @@ public class CombatRoom extends Room {
     private boolean combatStarted = false;
     private String playerChoice;
     private boolean waitingForPlayerChoice = false;
+    private ArrayList<String> contextStack;
 
     public CombatRoom(Main game, boolean noIncrement) {
         super(game, noIncrement);
@@ -48,7 +58,7 @@ public class CombatRoom extends Room {
         instance = new CombatInstance(player, combatData.getEnemies());
         hpBars = new HashMap<>();
         if (combatData.isCompleted()) {
-            state = CombatState.SELECTING_REWARDS;
+            state = CombatState.SELECTING_NEXT_ROOM;
             refreshUI();
         }
         combatLog = new Table(uiSkin);
@@ -66,13 +76,151 @@ public class CombatRoom extends Room {
         });
         playerChoices.add(startCombat).center().minSize(300, 120);
         playerChoice = null;
-        
+        contextStack = new ArrayList<>();
+    }
+
+    public void submitContextStack() {
+        String res = "";
+        for (int i = 0; i < contextStack.size(); i++) {
+            res += contextStack.get(i);
+            if (i < contextStack.size() - 1) {
+                res += " ";
+            }
+        }
+        contextStack.clear();
+        playerChoice = res;
     }
 
     public void waitForEnemies() {
         playerChoices.clearChildren();
         playerChoices.row();
         playerChoices.add(new Label("Waiting for Enemy Actions", uiSkin.get("white", LabelStyle.class))).center();
+    }
+
+    public void showItemChoices() {
+        playerChoices.clearChildren();
+        playerChoices.row();
+        Table all = new Table(uiSkin);
+        for (Entry<String, Integer> entry : player.getInventoryHashMap().entrySet()) {
+            String itemName = entry.getKey();
+            Item item = new Item(itemName);
+            all.row();
+            all.add(new Label(itemName + " x" + entry.getValue(), uiSkin.get("white", LabelStyle.class)))
+                .left()
+                .expandX();
+            TextButton use = new TextButton("Use", uiSkin);
+            use.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    contextStack.add(itemName);
+                    if (item.getType().equals("attack")
+                            && game.getDb().getSkill(item.getSkillName()).getTarget().equals("single-target")) {
+                        showTargetChoices();
+                    } else {
+                        submitContextStack();
+                    }
+                }
+            });
+            all.add(use).minSize(100, 60);
+        }
+        playerChoices.add(new ScrollPane(all)).size(600, 300);
+        TextButton back = new TextButton("Back", uiSkin);
+        back.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                contextStack.removeLast();
+                showPlayerChoices();
+            }
+        });
+        playerChoices.add(back).minSize(300, 80).pad(5).center();
+    }
+
+    public void showSkillChoices() {
+        playerChoices.clearChildren();
+        playerChoices.row();
+        Table all = new Table(uiSkin);
+        for (String active : player.getActiveSkills()) {
+            if (active.equals("Attack")) {
+                continue;
+            }
+            all.row();
+            all.add(new Label(active, uiSkin.get("white", LabelStyle.class)))
+                .left()
+                .expandX();
+            TextButton use = new TextButton("Use", uiSkin);
+            use.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    contextStack.add(active);
+                    if (game.getDb().getSkill(active).getTarget().equals("single-target")) {
+                        showTargetChoices();
+                    } else {
+                        submitContextStack();
+                    }
+                }
+            });
+            Skill s = game.getDb().getSkill(active);
+            if (s.getType().equals("strength") && s.getCost() > player.getHp()) {
+                use.setDisabled(true);
+            } else if (s.getCost() > player.getMp()) {
+                use.setDisabled(true);
+            }
+            all.add(use).minSize(100, 60);
+        }
+        playerChoices.add(new ScrollPane(all)).size(600, 300);
+        TextButton back = new TextButton("Back", uiSkin);
+        back.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                contextStack.removeLast();
+                showPlayerChoices();
+            }
+        });
+        playerChoices.add(back).minSize(300, 80).pad(5).center();
+    }
+
+    public void showTargetChoices() {
+        playerChoices.clearChildren();
+        playerChoices.row();
+        Table choices = new Table(uiSkin);
+        for (int i = 0; i < instance.getAllCombatants().size(); i++) {
+            Entity e = instance.getAllCombatants().get(i);
+            if (e.getType().equals("enemy")) {
+                choices.row();
+                choices.add(new Label(e.getName() + " (" + e.getHp() +"/"+ e.getMaxHp() + ")", uiSkin.get("white", LabelStyle.class)))
+                    .left()
+                    .expandX();
+                TextButton b = new TextButton("Target", uiSkin);
+                int n = i;
+                b.addListener(new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        contextStack.add(String.valueOf(n));
+                        submitContextStack();
+                    }
+                });
+                choices.add(b).minSize(100, 60);
+            }
+        }
+        playerChoices.add(new ScrollPane(choices)).size(600, 300);
+        TextButton back = new TextButton("Back", uiSkin);
+        back.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String removed = contextStack.removeLast();
+                if (removed.equals("attack")) {
+                    showPlayerChoices();
+                    return;
+                }
+                String ogContext = contextStack.getFirst();
+                if (ogContext.equals("item")) {
+                    showItemChoices();
+                } else if (ogContext.equals("skill")) {
+                    showSkillChoices();
+                } 
+            }
+        });
+        playerChoices.add(back).minSize(300, 80).pad(5).center();
     }
 
     public void showPlayerChoices() {
@@ -82,24 +230,27 @@ public class CombatRoom extends Room {
         sk.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                
+                contextStack.add("skill");
+                showSkillChoices();
             }
         });
         TextButton atk = new TextButton("Attack", uiSkin);
         atk.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                
+                contextStack.add("attack");
+                showTargetChoices();
             }
         });
         TextButton it = new TextButton("Item", uiSkin);
         it.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                
+                contextStack.add("item");
+                showItemChoices();
             }
         });
-        if (player.getInventory().isEmpty()) {
+        if (player.getInventoryHashMap().isEmpty()) {
             it.setDisabled(true);
         }
         TextButton an = new TextButton("Analyze", uiSkin);
@@ -168,7 +319,8 @@ public class CombatRoom extends Room {
     public enum CombatState {
         IN_COMBAT,
         SELECTING_REWARDS,
-        SELECTING_NEXT_ROOM
+        SELECTING_NEXT_ROOM,
+        GAME_OVER,
     }
 
     public Table buildCombatUI() {
@@ -202,9 +354,138 @@ public class CombatRoom extends Room {
                 return buildCombatUI();
             case SELECTING_NEXT_ROOM:
                 return buildRoomSelectUI();
+            case GAME_OVER:
+                return buildGameOver();
+            case SELECTING_REWARDS:
+                return buildRewards();
             default:
                 throw new RuntimeException("not implemented");
         }
+    }
+
+    public Table buildRewards() {
+        Table root = new Table(uiSkin);
+        Label rewards = new Label("Rewards!", uiSkin.get("white", LabelStyle.class));
+        root.row();
+        root.add(rewards).pad(10);
+        Table rewardsTable = new Table(uiSkin);
+        combatData.populateRewards(player.getLevel(), game);
+        for (int i = 0; i < combatData.getRewards().size(); i++) {
+            CombatReward r = combatData.getRewards().get(i);
+            if (r instanceof MoneyReward || r instanceof ItemReward) {
+                int copy = i;
+                TextButton claim = new TextButton(r.toString(), uiSkin);
+                claim.addListener(new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        r.collect(player, game);
+                        combatData.getRewards().remove(copy);
+                        refreshUI();
+                    }
+                });
+                rewardsTable.row();
+                rewardsTable.add(claim).size(300, 100).pad(10).center();
+            } else if (r instanceof StatReward) {
+                TextButton claim = new TextButton(r.toString(), uiSkin);
+                int copy = i;
+                claim.addListener(new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        showStatSelect((StatReward) r, copy);
+                    }
+                });
+                rewardsTable.row();
+                rewardsTable.add(claim).size(300, 100).pad(10).center();
+            } else {
+                TextButton claim = new TextButton(r.toString(), uiSkin);
+                int copy = i;
+                claim.addListener(new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        showSkillSelect((SkillReward) r, copy);
+                    }
+                });
+                rewardsTable.row();
+                rewardsTable.add(claim).size(300, 100).pad(10).center();
+            }
+        }
+        root.row();
+        root.add(new ScrollPane(rewardsTable, uiSkin)).minSize(400, 600);
+        TextButton back = new TextButton("Select Next Room", uiSkin);
+        back.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                state = CombatState.SELECTING_NEXT_ROOM;
+                refreshUI();
+            }
+        });
+        root.row();
+        root.add(back).minSize(300, 100).pad(10);
+        return root;
+    }
+
+    public void showStatSelect(StatReward s, int index) {
+        Table popup = new Table(uiSkin);
+        popup.row();
+        for (int i = 0; i < s.getChoices().size(); i++) {
+            PossibleStatBuff buff = s.getChoices().get(i);
+            TextButton b = new TextButton(s.getStatDesc(buff), uiSkin);
+            int copy = i;
+            b.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    s.setSelection(copy);
+                    s.collect(player, game);
+                    combatData.getRewards().remove(index);
+                    hideOverlay();
+                }
+            });
+            popup.add(b).size(250, 150).pad(10);
+        }
+        popup.row();
+        TextButton back = new TextButton("Back", uiSkin);
+        back.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                hideOverlay();
+            }
+        });
+        popup.add(back).colspan(3).pad(10)
+            .minWidth(300);
+        popup.setBackground("overlayBg");
+        showOverlay(popup);
+    }
+
+    public void showSkillSelect(SkillReward s, int index) {
+        Table popup = new Table(uiSkin);
+        popup.row();
+        for (int i = 0; i < s.getSkillChoices().length; i++) {
+            String skill = s.getSkillChoices()[i];
+            TextButton b = new TextButton(skill, uiSkin);
+            int copy = i;
+            b.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    s.setSelection(copy);
+                    s.collect(player, game);
+                    combatData.getRewards().remove(index);
+                    hideOverlay();
+                }
+            });
+            popup.add(b).size(250, 150).pad(10);
+        }
+        popup.row();
+        TextButton back = new TextButton("Back", uiSkin);
+        back.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                hideOverlay();
+            }
+        });
+        popup.add(back).colspan(s.getSkillChoices().length).pad(10)
+            .minWidth(300);
+        popup.setBackground("overlayBg");
+        showOverlay(popup);
     }
 
     @Override
@@ -214,6 +495,15 @@ public class CombatRoom extends Room {
             Entity entity = e.getKey();
             bar.setValue(entity.getHp());
         }
+        if (!instance.isCombatWon().isEmpty() && state == CombatState.IN_COMBAT) {
+            if (instance.isCombatWon().get()) {
+                state = CombatState.SELECTING_REWARDS;
+                refreshUI();
+            } else {
+                state = CombatState.GAME_OVER;
+                refreshUI();
+            }
+        }
         mpBar.setValue(player.getMp());
         if (!viewingOverlay && state == CombatState.IN_COMBAT && combatStarted) {
             timeUntilNextAction = MathUtils.clamp(timeUntilNextAction + delta, 0f, 0.5f);
@@ -221,6 +511,7 @@ public class CombatRoom extends Room {
                 boolean shouldPlayerAct = instance.processNextAction(combatLog, game.getDb());
                 if (!shouldPlayerAct) {
                     timeUntilNextAction = 0;
+                    instance.cullDeadEntities();
                 } else {
                     waitingForPlayerChoice = true;
                     showPlayerChoices();
@@ -231,6 +522,7 @@ public class CombatRoom extends Room {
                 timeUntilNextAction = 0;
                 waitingForPlayerChoice = false;
                 playerChoice = null;
+                instance.cullDeadEntities();
                 waitForEnemies();
             }
         }

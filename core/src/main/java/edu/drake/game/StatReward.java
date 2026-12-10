@@ -5,8 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.badlogic.gdx.Game;
-
+import edu.drake.Main;
 import edu.drake.Player;
 import edu.drake.SelectRandom;
 
@@ -16,7 +15,7 @@ public class StatReward implements CombatReward, Serializable {
     private boolean isDoubled;
     private static ArrayList<PossibleStatBuff> allStatBuffs = new ArrayList<>(List.of(PossibleStatBuff.STR,PossibleStatBuff.MAG,PossibleStatBuff.VIT,PossibleStatBuff.AGI));
 
-    public StatReward(int choices) {
+    public StatReward() {
         this.choices = SelectRandom.getRandomFromArrayList(allStatBuffs, 3);
         selected = Optional.empty();
     }
@@ -29,8 +28,11 @@ public class StatReward implements CombatReward, Serializable {
     public void setSelection(int i) {
         selected = Optional.of(i);
     }
+    public void setDoubled(boolean isDoubled) {
+        this.isDoubled = isDoubled;
+    }
     @Override
-    public void collect(Player player, Game game) {
+    public void collect(Player player, Main game) {
         if (selected.isEmpty()) {
             return;
         }
@@ -72,5 +74,17 @@ public class StatReward implements CombatReward, Serializable {
             default:
                 return "ERROR";
         }
+    }
+
+    public ArrayList<PossibleStatBuff> getChoices() {
+        return choices;
+    }
+
+    @Override
+    public String toString() {
+        if (isDoubled) {
+            return "Choose 1 of 3 stats to increase twice";
+        }
+        return "Choose 1 of 3 stats to increase";
     }
 }

@@ -55,9 +55,13 @@ public class Sector {
                 elites.add(enemies);
             }
             boss = new ArrayList<>();
-            Iterator<JsonNode> iter = sectorData.path("boss").elements();
-            while (iter.hasNext()) {
-                boss.add(iter.next().asText());
+            for (JsonNode encounter : sectorData.path("boss")) {
+                ArrayList<String> enemies = new ArrayList<>();
+                Iterator<JsonNode> iter = encounter.elements();
+                while (iter.hasNext()) {
+                    enemies.add(iter.next().asText());
+                }
+                boss.addAll(enemies);
             }
         } catch (IOException e) {
             throw new IllegalStateException("Could not read /edu/drake/game_data.json", e);
@@ -69,7 +73,7 @@ public class Sector {
     }
 
     public ArrayList<Enemy> getEliteEncounter() {
-        return asEnemyList(elites.get(MathUtils.random(elites.size())));
+        return asEnemyList(elites.get(MathUtils.random(elites.size() - 1)));
     }
 
     public ArrayList<Enemy> getNormalEncounter(int room) {
@@ -98,7 +102,7 @@ public class Sector {
 
     public static void main(String[] args) {
         Sector s = new Sector("Antlia");
-
+        System.out.println(s.getBossEncounter());
         System.out.println(s.getRooms());
     }
 }
