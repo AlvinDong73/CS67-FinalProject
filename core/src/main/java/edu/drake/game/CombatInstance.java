@@ -52,12 +52,22 @@ public class CombatInstance {
             appendToCombatLog(combatLog, text);
         }
     }
+    public void displayTurnOrder(Table combatLog) {
+        String f = "";
+        for (int i = 0; i < allCombatants.size(); i++) {
+            f += allCombatants.get(i).getName();
+            if (i != allCombatants.size() - 1) {
+                f += ", ";
+            }
+        }
+        appendToCombatLog(combatLog, "Turn Order: " + f);
+    }
     /**
      * Handles all enemy decisions and the start of player turns, including stuns
      * @return true if it's the player action and they need to make a decision
      */
     public boolean processNextAction(Table combatLog, SkillDatabase db) {
-        if (combatantIndex >= allCombatants.size()) {
+        if (combatantIndex >= allCombatants.size() - 1) {
             combatantIndex = 0;
             roundCount++;
             appendToCombatLog(combatLog, "Round " + roundCount);
@@ -129,7 +139,10 @@ public class CombatInstance {
         return isPlayerAction;
     }
     public void processPlayerAction(Table combatLog, SkillDatabase db, String action) {
-        
+        if (action.equals("guard")) {
+            appendToCombatLog(combatLog, player.getName() + " guards. (Incoming damage reduced until next turn)");
+            player.guard();
+        }
     }
     public void recalcTurnOrder() {
         allCombatants.sort((a, b) -> Double.compare(b.getAgility(), a.getAgility()));

@@ -7,13 +7,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.List;
 import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Tooltip;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar.ProgressBarStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -64,6 +61,7 @@ public class CombatRoom extends Room {
             public void changed(ChangeEvent event, Actor actor) {
                 combatStarted = true;
                 waitForEnemies();
+                instance.displayTurnOrder(combatLog);
             }
         });
         playerChoices.add(startCombat).center().minSize(300, 120);
@@ -101,18 +99,25 @@ public class CombatRoom extends Room {
                 
             }
         });
+        if (player.getInventory().isEmpty()) {
+            it.setDisabled(true);
+        }
         TextButton an = new TextButton("Analyze", uiSkin);
         an.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                
+                for (Entity combatant : instance.getAllCombatants()) {
+                    if (combatant.getType().equals("enemy")) {
+                        CombatInstance.appendToCombatLog(combatLog, combatant.toString());
+                    }
+                }
             }
         });
         TextButton gu = new TextButton("Guard", uiSkin);
         gu.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                
+                playerChoice = "guard";
             }
         });
         Table col1 = new Table(uiSkin);
@@ -222,8 +227,10 @@ public class CombatRoom extends Room {
                 }
             }
             if (waitingForPlayerChoice && playerChoice != null) {
+                instance.processPlayerAction(combatLog, game.getDb(), playerChoice);
                 timeUntilNextAction = 0;
                 waitingForPlayerChoice = false;
+                playerChoice = null;
                 waitForEnemies();
             }
         }
