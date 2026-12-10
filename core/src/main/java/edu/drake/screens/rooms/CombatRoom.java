@@ -369,7 +369,9 @@ public class CombatRoom extends Room {
         root.row();
         root.add(rewards).pad(10);
         Table rewardsTable = new Table(uiSkin);
-        combatData.populateRewards(player.getLevel(), game);
+        if (combatData.getRewards().isEmpty()) {
+            combatData.populateRewards(player.getLevel(), game);
+        }
         for (int i = 0; i < combatData.getRewards().size(); i++) {
             CombatReward r = combatData.getRewards().get(i);
             if (r instanceof MoneyReward || r instanceof ItemReward) {
@@ -437,6 +439,7 @@ public class CombatRoom extends Room {
                     s.setSelection(copy);
                     s.collect(player, game);
                     combatData.getRewards().remove(index);
+                    refreshUI();
                     hideOverlay();
                 }
             });
@@ -469,6 +472,7 @@ public class CombatRoom extends Room {
                     s.setSelection(copy);
                     s.collect(player, game);
                     combatData.getRewards().remove(index);
+                    refreshUI();
                     hideOverlay();
                 }
             });
