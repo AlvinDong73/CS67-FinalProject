@@ -20,6 +20,7 @@ public class CombatData extends RoomData {
         type = RoomType.COMBAT;
         completed = false;
         initialized = false;
+        rewards = new ArrayList<>();
     }
 
     public ArrayList<Enemy> getEnemies() {
@@ -31,6 +32,7 @@ public class CombatData extends RoomData {
         completed = false;
         this.rewardType = rewardType;
         initialized = false;
+        rewards = new ArrayList<>();
     }
 
     public void setCompleted(boolean completed) {
