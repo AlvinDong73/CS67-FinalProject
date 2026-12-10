@@ -221,7 +221,7 @@ public abstract class Room extends UIScreen {
         mainTable.row();
         mainTable.add(buildHUD()).expandX().fillX();
         mainTable.row();
-        mainTable.add(buildCurrentRoomUI()).expand();
+        mainTable.add(buildCurrentRoomUI()).expand().fill();
     }
 
     @Override

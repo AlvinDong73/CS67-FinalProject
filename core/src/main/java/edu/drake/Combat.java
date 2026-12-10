@@ -27,7 +27,7 @@ public class Combat {
         }
         turnOrder.sort((a, b) -> Double.compare(b.getAgility(), a.getAgility()));
 
-        while (player.getHp() > 0 & allEnemiesDefeated == false) {
+        while (player.getHp() > 0 && allEnemiesDefeated == false) {
             System.out.println("\nTurn order:");
             for (int i = 0; i<turnOrder.size(); i++) { // print turn order
                 if (i == turnOrder.size() - 1) {
@@ -66,18 +66,18 @@ public class Combat {
                             }
                         }
 
-                        if (choice.toLowerCase().equals("skill") & choiceList.length == 1) {
+                        if (choice.toLowerCase().equals("skill") && choiceList.length == 1) {
                             System.out.println("Skills list: " + player.getActiveSkills());
                         }
 
-                        if (choice.toLowerCase().equals("item") & choiceList.length == 1) {
+                        if (choice.toLowerCase().equals("item") && choiceList.length == 1) {
                             System.out.println(player.getInventory());
                         }
 
                     } while (
                         choice.toLowerCase().equals("analyze") |
-                        (choice.toLowerCase().equals("skill") & choiceList.length == 1) |
-                        (choice.toLowerCase().equals("item") & choiceList.length == 1));
+                        (choice.toLowerCase().equals("skill") && choiceList.length == 1) |
+                        (choice.toLowerCase().equals("item") && choiceList.length == 1));
 
                     switch (choiceList[0]) {
                         case "attack":
@@ -452,22 +452,22 @@ public class Combat {
                 
                 int itemChance = random.nextInt(100);
                 if (player.checkForSkill("Item_boost")) {
-                    if (itemChance < 95 & !enemy.getCommonDrop().equals("null")) {
+                    if (itemChance < 95 && !enemy.getCommonDrop().equals("null")) {
                         itemsGained.add(enemy.getCommonDrop());
                     }
                 } else {
-                    if (itemChance < 75 & !enemy.getCommonDrop().equals("null")) {
+                    if (itemChance < 75 && !enemy.getCommonDrop().equals("null")) {
                         itemsGained.add(enemy.getCommonDrop());
                     }
                 }
 
                 itemChance = random.nextInt(100);
                 if (player.checkForSkill("Item_boost")) {
-                    if (itemChance < 30 & !enemy.getRareDrop().equals("null")) {
+                    if (itemChance < 30 && !enemy.getRareDrop().equals("null")) {
                         itemsGained.add(enemy.getRareDrop());
                     }
                 } else {
-                    if (itemChance < 15 & !enemy.getRareDrop().equals("null")) {
+                    if (itemChance < 15 && !enemy.getRareDrop().equals("null")) {
                         itemsGained.add(enemy.getRareDrop());
                     }
                 }
@@ -495,10 +495,13 @@ public class Combat {
         }
     }
 
-    public static void useSkill(Entity attacker, Entity receiver, Skill skill) {
+    public static ArrayList<String> useSkill(Entity attacker, Entity receiver, Skill skill) {
+        ArrayList<String> logs = new ArrayList<>();
         if (receiver == null) {
+            logs.add(attacker.getName() + " is using " + skill.getName());
             System.out.println(attacker.getName() + " is using " + skill.getName());
         } else {
+            logs.add(attacker.getName() + " is using " + skill.getName() + " on " + receiver.getName());
             System.out.println(attacker.getName() + " is using " + skill.getName() + " on " + receiver.getName());
         }
 
@@ -518,7 +521,7 @@ public class Combat {
                 attacker.increaseHP(amount);
             }
 
-        } else if (skill.getType().equals("buff") | skill.getType().equals("debuff")) {
+        } else if (skill.getType().equals("buff") || skill.getType().equals("debuff")) {
             if (skill.getSubType().equals("clear")) {
                 if (receiver == null) { // dekunda
                     attacker.clearStatDebuffs();
@@ -533,14 +536,16 @@ public class Combat {
             }
 
         } else {
-            calculateDamage(attacker, receiver, skill);
+            logs.addAll(calculateDamage(attacker, receiver, skill));
         }
+        return logs;
     }
 
-    public static void calculateDamage(Entity attacker, Entity receiver, Skill skill) {
+    public static ArrayList<String> calculateDamage(Entity attacker, Entity receiver, Skill skill) {
+        ArrayList<String> logs = new ArrayList<>();
         int basePower = Integer.valueOf(skill.getEffect().split(" ")[0]);
         if (skill.getAddEffectCondition() != null) {
-            if (skill.getAddEffectCondition().equals("ailment") & !receiver.hasAilment().equals("null")) {
+            if (skill.getAddEffectCondition().equals("ailment") && !receiver.hasAilment().equals("null")) {
                 basePower += Integer.valueOf(skill.getAddEffect());
             } else if (receiver.hasAilment(skill.getAddEffectCondition())) {
                 basePower += Integer.valueOf(skill.getAddEffect());
@@ -570,6 +575,7 @@ public class Combat {
             int critRoll = random.nextInt(100);
             if (critRoll < critChance) {
                 System.out.println("CRITICAL!");
+                logs.add("CRITICAL!");
                 if (attacker.checkForSkill("Apt_pupil")) {
                     amplifier += 1.5;
                 } else {
@@ -654,7 +660,7 @@ public class Combat {
                 damage *= 1.5;
                 receiver.increaseHP(-damage);
                 System.out.println("WEAK! " + attacker.getName() + " hits for " + (int) damage + " damage.");
-
+                logs.add("WEAK! " + attacker.getName() + " hits for " + (int) damage + " damage.");
                 dazeChance *= 1.5;
                 freezeChance *= 1.5;
                 shockChance *= 1.5;
@@ -664,7 +670,7 @@ public class Combat {
                 damage *= 0.5;
                 receiver.increaseHP(-damage);
                 System.out.println("RESIST. " + attacker.getName() + " hits for " + (int) damage + " damage.");
-
+                logs.add("RESIST. " + attacker.getName() + " hits for " + (int) damage + " damage.");
                 dazeChance *= 0.5;
                 freezeChance *= 0.5;
                 shockChance *= 0.5;
@@ -672,11 +678,13 @@ public class Combat {
 
             case "null":
                 System.out.println("NULL. " + attacker.getName() + " hits for 0 damage.");
+                logs.add("NULL. " + attacker.getName() + " hits for 0 damage.");
                 break;
 
             case "drain":
                 receiver.increaseHP(damage);
                 System.out.println("DRAIN. " + receiver.getName() + " heals for " + (int) damage + " damage.");
+                logs.add("DRAIN. " + receiver.getName() + " heals for " + (int) damage + " damage.");
                 break;
 
             case "repel":
@@ -686,26 +694,31 @@ public class Combat {
                         damage *= 1.5;
                         attacker.increaseHP(-damage);
                         System.out.println("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
+                        logs.add("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
                         break;
                 
                     case "resist":
                         damage *= 0.5;
                         attacker.increaseHP(-damage);
                         System.out.println("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
+                        logs.add("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
                         break;
 
                     case "neutral":
                         attacker.increaseHP(-damage);
                         System.out.println("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
+                        logs.add("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
                         break;
                     
                     case "drain":
                         attacker.increaseHP(damage);
                         System.out.println("REPEL! " + attacker.getName() + " heals for " + (int) damage + " damage.");
+                        logs.add("REPEL! " + attacker.getName() + " is hit for " + (int) damage + " damage.");
                         break;
                     
                     default: // null or repel
                         System.out.println("REPEL! " + attacker.getName() + " is hit for 0 damage.");
+                        logs.add("REPEL! " + attacker.getName() + " is hit for 0 damage.");
                         break;
                 }
                 break;
@@ -713,6 +726,7 @@ public class Combat {
             default: // neutral
                 receiver.increaseHP(-damage);
                 System.out.println(attacker.getName() + " hits for " + (int) damage + " damage.");
+                logs.add(attacker.getName() + " hits for " + (int) damage + " damage.");
                 break;
         }
 
@@ -724,6 +738,7 @@ public class Combat {
         } else if (ailmentChance < shockChance) {
             receiver.inflictAilment("shock");
         }
+        return logs;
     }
 
     public static String capitalize(String text) {

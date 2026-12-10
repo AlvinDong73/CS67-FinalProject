@@ -19,6 +19,9 @@
     "background": { "r": 0.8, "g": 0.8, "b": 0.8, "a": 1 },
     "selection": { "r": 0.3, "g": 0.3, "b": 0.3, "a": 1 },
     "semiTransparent": { "r": 0, "g": 0, "b": 0, "a": 0.6 },
+
+    "hp": { "r": 1, "g": 0, "b": 0, "a": 1 },
+    "mp": { "r": 0, "g": 0, "b": 1, "a": 1 },
     
     "font": "down",
     "fontOver": "down",
@@ -57,6 +60,8 @@
     "underlineSelection": { "name": "underline", "color": "selection" },
     "list": { "name": "outline-press", "color": "background" },
     "progressHorizontal": { "name": "progress", "color": "up" },
+    "hpProgress": { "name": "progress-on", "color": "hp" },
+    "mpProgress": { "name": "progress-on", "color": "mp" },
     "progressHorizontalKnob": { "name": "progress-on", "color": "down" },
     "progressHorizontalDisabled": { "name": "progress", "color": "disabled" },
     "progressHorizontalKnobDisabled": { "name": "progress-on", "color": "disabled" },
@@ -132,7 +137,11 @@
     "default-horizontal": { "background": "progressHorizontal", "knobBefore": "progressHorizontalKnob", 
       "disabledBackground": "progressHorizontalDisabled", "disabledKnobBefore": "progressHorizontalKnobDisabled" },
     "default-vertical": { "background": "progressVertical", "knobBefore": "progressVerticalKnob", 
-      "disabledBackground": "progressVerticalDisabled", "disabledKnobBefore": "progressVerticalKnobDisabled" }
+      "disabledBackground": "progressVerticalDisabled", "disabledKnobBefore": "progressVerticalKnobDisabled" },
+    "hp-bar": { "background": "progressHorizontal", "knobBefore": "hpProgress", 
+      "disabledBackground": "progressHorizontalDisabled", "disabledKnobBefore": "progressHorizontalKnobDisabled" },
+    "mp-bar": { "background": "progressHorizontal", "knobBefore": "mpProgress", 
+      "disabledBackground": "progressHorizontalDisabled", "disabledKnobBefore": "progressHorizontalKnobDisabled" }
   },
   "com.badlogic.gdx.scenes.scene2d.ui.ScrollPane$ScrollPaneStyle": {
     "default": { "hScrollKnob": "scrollHorizontal", "vScrollKnob": "scrollVertical" },

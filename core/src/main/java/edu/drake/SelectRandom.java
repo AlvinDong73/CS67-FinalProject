@@ -1,11 +1,14 @@
 package edu.drake;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Random;
 
-public class SelectRandom<T extends HasLevel> {
+import com.badlogic.gdx.math.MathUtils;
+
+public class SelectRandom<T extends HasLevel> implements Serializable {
     private String[] selected;
 
     public SelectRandom(HashMap<String, T> skillOrItemMap, int playerLevel, int amount) {
@@ -58,5 +61,30 @@ public class SelectRandom<T extends HasLevel> {
 
     public String[] getSelected() {
         return selected;
+    }
+
+    public static <K> ArrayList<K> getRandomFromArrayList(ArrayList<K> items, int picked) {
+        ArrayList<K> ret = new ArrayList<>();
+        ArrayList<Integer> indices = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            indices.add(i);   
+        }
+        for (int i = 0; i < picked; i++) {
+            ret.add(items.get(indices.remove(MathUtils.random(indices.size() - 1))));
+        }
+        return ret;
+    }
+
+    public static <K, V> HashMap<K, V> getRandomFromHashMap(HashMap<K, V> items, int picked) {
+        HashMap<K, V> ret = new HashMap<>();
+        ArrayList<K> keys = new ArrayList<>();
+        for (K key : items.keySet()) {
+            keys.add(key);   
+        }
+        for (int i = 0; i < picked; i++) {
+            K key = keys.remove(MathUtils.random(keys.size() - 1));
+            ret.put(key, items.get(key));
+        }
+        return ret;
     }
 }

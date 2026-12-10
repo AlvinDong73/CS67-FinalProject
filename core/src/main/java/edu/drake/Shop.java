@@ -2,6 +2,7 @@ package edu.drake;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -9,7 +10,7 @@ import java.util.Scanner;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class Shop {
+public class Shop implements Serializable {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private String[] shopSlots = new String[9];
     private int level;
